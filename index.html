@@ -103,6 +103,44 @@
     .animate-in {
       animation: fadeSlide 0.25s ease-out forwards;
     }
+
+    /* Champion celebration overlay */
+    #celebrate {
+      position: fixed; inset: 0; z-index: 60;
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+      background: radial-gradient(circle at 50% 40%, rgba(15,40,70,.88), rgba(2,8,20,.95));
+      animation: celFade .4s ease-out;
+    }
+    #celebrate canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .cel-box { position: relative; text-align: center; color: #fff; max-width: 28rem; width: 100%; }
+    .cel-mascot-wrap { position: relative; width: 14rem; height: 14rem; margin: 0 auto; animation: celPop .8s cubic-bezier(.2,1.4,.4,1) both; }
+    .cel-mascot {
+      width: 100%; height: 100%; object-fit: cover; object-position: center 30%;
+      border-radius: 9999px; border: 4px solid #F59E0B; background: #e5e7eb;
+      box-shadow: 0 0 60px rgba(245,158,11,.55);
+      animation: celBob 1.6s ease-in-out infinite;
+    }
+    .cel-trophy {
+      position: absolute; right: -2.2rem; top: 1.2rem; font-size: 5.5rem; line-height: 1;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,.5));
+      transform-origin: 50% 90%; animation: celWave 1.1s ease-in-out infinite;
+    }
+    .cel-label { margin-top: 1.25rem; font: 700 .8rem 'JetBrains Mono', monospace; letter-spacing: .25em; color: #FBBF24; text-transform: uppercase; animation: fadeSlide .5s .5s both; }
+    .cel-name {
+      margin-top: .35rem; font-weight: 800; font-size: clamp(2rem, 8vw, 3.2rem); line-height: 1.1; word-break: break-word;
+      background: linear-gradient(90deg,#FDE68A,#F59E0B,#FDE68A); background-size: 200% 100%;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: celPop .7s .35s cubic-bezier(.2,1.4,.4,1) both, celShine 2.5s linear infinite;
+    }
+    .cel-sub { margin-top: .5rem; color: #CBD5E1; font-size: .9rem; animation: fadeSlide .5s .8s both; }
+    .cel-btn { margin-top: 1.5rem; padding: .6rem 1.5rem; border-radius: .75rem; background: #F59E0B; color: #fff; font-weight: 700; font-size: .85rem; animation: fadeSlide .5s 1.1s both; }
+    .cel-btn:hover { background: #D97706; }
+    @keyframes celFade { from { opacity: 0 } to { opacity: 1 } }
+    @keyframes celPop { from { opacity: 0; transform: scale(.3) } to { opacity: 1; transform: scale(1) } }
+    @keyframes celBob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+    @keyframes celWave { 0%,100% { transform: rotate(-14deg) } 50% { transform: rotate(14deg) translateY(-6px) } }
+    @keyframes celShine { to { background-position: -200% 0 } }
+    @media (prefers-reduced-motion: reduce) { #celebrate *, #celebrate { animation: none !important } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between">
@@ -628,6 +666,74 @@
           if (quiz.active) return;
           root.innerHTML = this.renderPlayerView();
         }
+        this.maybeCelebrate();
+      },
+
+      celebratedFor: null,
+      maybeCelebrate() {
+        const st = store.data && store.data.state;
+        if (!st || st.phase !== 'done' || !st.champion) {
+          this.celebratedFor = null;
+          this.closeCelebration();
+          return;
+        }
+        if (this.celebratedFor === st.champion) return;
+        this.celebratedFor = st.champion;
+        this.showCelebration(this.playerName(st.champion));
+      },
+
+      closeCelebration() {
+        const el = document.getElementById('celebrate');
+        if (el) { cancelAnimationFrame(el._raf); el.remove(); }
+      },
+
+      showCelebration(name) {
+        this.closeCelebration();
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const el = document.createElement('div');
+        el.id = 'celebrate';
+        el.innerHTML = `
+          <canvas></canvas>
+          <div class="cel-box">
+            <div class="cel-mascot-wrap">
+              <img class="cel-mascot" src="mascot.png" alt="">
+              <div class="cel-trophy">🏆</div>
+            </div>
+            <div class="cel-label">Juara Turnamen</div>
+            <div class="cel-name">${esc(name)}</div>
+            <div class="cel-sub">Selamat! Juara Duel Kepatuhan APU PPT 🎉</div>
+            <button class="cel-btn" onclick="app.closeCelebration()">Tutup</button>
+          </div>`;
+        document.body.appendChild(el);
+
+        const cv = el.querySelector('canvas');
+        const ctx = cv.getContext('2d');
+        const fit = () => { cv.width = innerWidth; cv.height = innerHeight; };
+        fit();
+        const colors = ['#F59E0B','#FBBF24','#10B981','#3B82F6','#EF4444','#A855F7','#FFFFFF'];
+        const mk = (y) => ({
+          x: Math.random() * cv.width, y,
+          w: 6 + Math.random() * 8, h: 10 + Math.random() * 10,
+          vy: 2 + Math.random() * 4, vx: -1.5 + Math.random() * 3,
+          rot: Math.random() * 6.28, vr: -.2 + Math.random() * .4,
+          c: colors[(Math.random() * colors.length) | 0]
+        });
+        const bits = Array.from({ length: 160 }, () => mk(-Math.random() * cv.height));
+        const start = performance.now();
+        const tick = (t) => {
+          if (!el.isConnected) return;
+          ctx.clearRect(0, 0, cv.width, cv.height);
+          const keepSpawning = t - start < 12000;
+          for (const b of bits) {
+            b.x += b.vx + Math.sin(b.y / 40); b.y += b.vy; b.rot += b.vr;
+            if (b.y > cv.height + 20) { if (keepSpawning) Object.assign(b, mk(-20)); else b.dead = true; }
+            if (b.dead) continue;
+            ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+            ctx.fillStyle = b.c; ctx.fillRect(-b.w / 2, -b.h / 2, b.w, b.h); ctx.restore();
+          }
+          el._raf = requestAnimationFrame(tick);
+        };
+        el._raf = requestAnimationFrame(tick);
       },
 
       /**
