@@ -1,335 +1,1621 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<title>Duel APU PPT - universalbpr</title>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-<style>
-  :root { --navy:#0C406C; --navy2:#082C4B; --orange:#E18026; --bg:#F6F3EE; --ok:#16A34A; --bad:#DC2626; --line:#E3DED5; }
-  * { box-sizing:border-box; }
-  body { margin:0; font-family:Calibri,"Segoe UI",Arial,sans-serif; background:var(--bg); color:#1F2A37; }
-  header { background:var(--navy); color:#fff; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
-  header b { font-size:20px; } header b span { color:var(--orange); }
-  .pill { font-size:12px; padding:3px 10px; border-radius:99px; background:rgba(255,255,255,.15); }
-  main { max-width:1100px; margin:0 auto; padding:16px; }
-  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 2px 6px rgba(12,64,108,.08); margin-bottom:14px; }
-  h2 { color:var(--navy); margin:0 0 10px; font-family:Cambria,Georgia,serif; }
-  .muted { color:#6B7C93; font-size:14px; }
-  button { font:inherit; font-weight:700; border:0; border-radius:10px; padding:11px 16px; cursor:pointer; background:var(--navy); color:#fff; }
-  button.or { background:var(--orange); } button.ghost { background:#E8EEF4; color:var(--navy); }
-  button:disabled { opacity:.45; cursor:not-allowed; }
-  input { font:inherit; font-size:16px; padding:11px; border:2px solid var(--line); border-radius:10px; width:100%; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
-  .chip { display:inline-block; background:#E8EEF4; color:var(--navy); border-radius:99px; padding:6px 12px; margin:4px; font-weight:700; }
-  .match { border:2px solid var(--line); border-radius:12px; padding:12px; background:#fff; }
-  .pl { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:8px; margin:4px 0; background:#F8FAFC; }
-  .pl.win { background:#FDEBD8; border:2px solid var(--orange); }
-  .bar { height:6px; background:#E8EEF4; border-radius:9px; overflow:hidden; margin-top:4px; } .bar i { display:block; height:100%; background:var(--orange); }
-  .tag { font-size:11px; font-weight:800; letter-spacing:1.5px; color:var(--orange); text-transform:uppercase; }
-  .q { font-size:19px; font-weight:700; color:var(--navy); line-height:1.4; margin:10px 0 14px; }
-  .opt { display:block; width:100%; text-align:left; background:#fff; color:#1F2A37; border:2px solid var(--line); margin:8px 0; font-weight:600; line-height:1.35; }
-  .opt b { color:var(--orange); margin-right:6px; }
-  .timer { font-size:28px; font-weight:800; color:var(--navy); } .timer.low { color:var(--bad); }
-  .fb { text-align:center; font-size:30px; font-weight:800; padding:40px 10px; border-radius:14px; color:#fff; }
-  .fb.ok { background:var(--ok); } .fb.bad { background:var(--bad); }
-  .big { font-size:42px; font-weight:800; color:var(--navy); font-family:Cambria,Georgia,serif; }
-  .champ { text-align:center; padding:30px; background:var(--navy); color:#fff; border-radius:16px; }
-  .champ .big { color:var(--orange); }
-  table { width:100%; border-collapse:collapse; } td,th { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; font-size:14px; }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Duel APU PPT — universalbpr</title>
+
+  <!-- Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              navy: '#0A2540',
+              navyLight: '#13385E',
+              navyDark: '#061729',
+              amber: '#D97706',
+              amberLight: '#F59E0B',
+              surface: '#F8FAFC'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Firebase Compat SDKs (Ready for Live Deployment) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background-color: #F1F5F9;
+      color: #0F172A;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Subtle Editorial Elevation */
+    .panel-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      box-shadow: 0 1px 3px rgba(10, 37, 64, 0.05), 0 4px 12px rgba(10, 37, 64, 0.03);
+    }
+
+    .match-card {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .match-card.active-duel {
+      border-color: #0A2540;
+      box-shadow: 0 4px 14px rgba(10, 37, 64, 0.08);
+    }
+    .match-card.completed-duel {
+      border-color: #CBD5E1;
+    }
+
+    /* Option Button Interaction */
+    .quiz-opt {
+      transition: transform 0.1s ease, border-color 0.15s ease, background-color 0.15s ease;
+    }
+    .quiz-opt:hover {
+      border-color: #0A2540;
+      background-color: #F8FAFC;
+    }
+    .quiz-opt:active {
+      transform: scale(0.992);
+    }
+
+    /* Custom Scrollbar for Horizontal Bracket */
+    .bracket-scroll::-webkit-scrollbar {
+      height: 8px;
+    }
+    .bracket-scroll::-webkit-scrollbar-track {
+      background: #E2E8F0;
+      border-radius: 999px;
+    }
+    .bracket-scroll::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 999px;
+    }
+    .bracket-scroll::-webkit-scrollbar-thumb:hover {
+      background: #64748B;
+    }
+
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in {
+      animation: fadeSlide 0.25s ease-out forwards;
+    }
+  </style>
 </head>
-<body>
-<header>
-  <b>DUEL <span>APU PPT</span></b>
-  <span class="row"><span id="who" class="pill"></span><span id="net" class="pill">Menghubungkan...</span></span>
-</header>
-<main id="app"></main>
+<body class="min-h-screen flex flex-col justify-between">
 
-<script>
-/* =====================================================================
-   1. BANK SOAL (silakan diubah). ans = indeks jawaban benar (0 = A).
-   Tiap level 10 soal. Urutan soal & pilihan diacak per pemain.
-   ===================================================================== */
-const BANK = {
-  easy: [
-    { q: 'Apa yang dimaksud pencucian uang?', o: ['Mencuci uang kertas yang kotor', 'Menyamarkan asal-usul uang hasil kejahatan supaya terlihat sah', 'Menukar uang rusak di bank', 'Menyimpan uang di deposito'], ans: 1 },
-    { q: 'Pelaku menyetor uang tunai hasil kejahatan ke bank agar tidak lagi berbentuk tunai. Tahap ini disebut?', o: ['Layering', 'Integration', 'Placement', 'Mingling'], ans: 2 },
-    { q: 'Lembaga di Indonesia yang menerima laporan transaksi mencurigakan dari bank adalah?', o: ['PPATK', 'BPS', 'Dukcapil', 'BPJS'], ans: 0 },
-    { q: 'Dokumen identitas yang diminta saat WNI membuka rekening adalah?', o: ['Kartu keluarga saja', 'Ijazah terakhir', 'KTP atau Identitas Kependudukan Digital (IKD)', 'Kartu BPJS'], ans: 2 },
-    { q: 'Setoran tunai berapa dalam satu hari yang wajib dilaporkan sebagai LTKT?', o: ['Minimal Rp50 juta', 'Minimal Rp100 juta', 'Minimal Rp250 juta', 'Minimal Rp500 juta'], ans: 3 },
-    { q: 'Aturan OJK yang menjadi dasar penerapan program APU, PPT, dan PPPSPM saat ini adalah?', o: ['POJK Nomor 8 Tahun 2023', 'UU Lalu Lintas', 'POJK tentang Kartu Kredit', 'Perda Kota'], ans: 0 },
-    { q: 'Berapa lama bank wajib menyimpan dokumen nasabah setelah hubungan usaha berakhir?', o: ['1 tahun', '2 tahun', '5 tahun', 'Tidak perlu disimpan'], ans: 2 },
-    { q: 'Tetanggamu minta "pinjam" rekeningmu untuk menampung kiriman uang temannya dengan imbalan Rp500 ribu. Sikap yang tepat?', o: ['Terima, lumayan buat tambahan', 'Tolak, rekening bisa dipakai menampung uang kejahatan', 'Terima asal uangnya tidak lebih dari Rp10 juta', 'Pinjamkan kartu ATM saja tanpa PIN'], ans: 1 },
-    { q: 'Bolehkah bank membuka rekening dengan nama samaran atau tanpa nama (anonim)?', o: ['Boleh kalau nasabahnya kenal pegawai', 'Boleh untuk nasabah prioritas', 'Boleh asal saldonya kecil', 'Tidak boleh sama sekali'], ans: 3 },
-    { q: 'Kamu menemukan toko online yang menjual HP jauh di bawah harga pasar dan minta transfer ke rekening pribadi. Langkah paling aman?', o: ['Langsung transfer sebelum kehabisan', 'Cek nomor rekening di cekrekening.id dan belanja lewat platform resmi', 'Transfer setengahnya dulu', 'Minta foto KTP penjual lalu transfer'], ans: 1 }
-  ],
-  medium: [
-    { q: 'Bu Sari pedagang sayur biasanya setor Rp2 juta per hari. Tiba-tiba ia setor tunai Rp300 juta. Apa yang sebaiknya dilakukan petugas?', o: ['Langsung proses, yang penting dana masuk', 'Tanyakan dan catat sumber dananya, lalu pantau transaksinya', 'Tolak dan usir nasabah', 'Umumkan ke nasabah lain'], ans: 1 },
-    { q: 'Seseorang menyetor Rp95 juta sampai Rp98 juta berkali-kali lewat beberapa orang supaya tidak tercatat. Modus ini disebut?', o: ['Structuring', 'Barter', 'U-Turn', 'Integration'], ans: 0 },
-    { q: 'Pelaku memakai rekening istri, anak, dan sopirnya untuk menampung uang hasil kejahatan. Modus ini disebut?', o: ['Mingling', 'Smurfing', 'Placement', 'Barter'], ans: 1 },
-    { q: 'Uang ditransfer ke beberapa rekening lalu akhirnya kembali lagi ke rekening asal. Modus ini disebut?', o: ['Smurfing', 'Structuring', 'U-Turn', 'Placement'], ans: 2 },
-    { q: 'Pemilik warung makan mencampur uang hasil judi dengan omzet warungnya agar terlihat seperti hasil jualan. Modus ini disebut?', o: ['Mingling', 'U-Turn', 'Smurfing', 'Barter'], ans: 0 },
-    { q: 'Rekening atas nama Andi, tapi yang sebenarnya memakai dan menguasai uangnya adalah Budi. Siapa Beneficial Owner-nya?', o: ['Andi', 'Budi', 'Pegawai bank', 'Tidak ada'], ans: 1 },
-    { q: 'Rina mentransfer dananya ke rekening kerabat lalu kembali ke rekening perusahaannya di bank lain. Ini termasuk tahap?', o: ['Placement', 'Layering', 'Integration', 'Bukan pencucian uang'], ans: 1 },
-    { q: 'Calon nasabah menolak memberi data sumber dana dan KTP-nya diragukan keasliannya. Apa yang wajib dilakukan bank?', o: ['Tetap buka rekening tapi limitnya kecil', 'Tolak membuka hubungan usaha', 'Buka rekening dengan nama samaran', 'Minta jaminan uang tunai'], ans: 1 },
-    { q: 'Teller berkata ke nasabah, "Transaksi Bapak akan saya laporkan ke PPATK ya." Tindakan ini?', o: ['Benar, supaya nasabah tahu', 'Dilarang, karena membocorkan pelaporan (tipping off)', 'Boleh kalau nasabahnya bertanya', 'Wajib dilakukan setiap transaksi'], ans: 1 },
-    { q: 'Rekening yang 2 tahun tidak aktif tiba-tiba menerima Rp400 juta dan langsung habis ditransfer ke rekening lain. Sikap petugas?', o: ['Abaikan, bukan urusan kita', 'Anggap wajar karena nasabah lama', 'Catat sebagai indikasi transaksi mencurigakan dan laporkan ke petugas APU PPT', 'Tutup rekening tanpa catatan'], ans: 2 }
-  ],
-  hard: [
-    { q: 'PT Global: PT Mega memiliki 60% saham dan memberi kuasa penuh ke Rudi untuk menjalankan perusahaan. Rudi memiliki 20% saham dan menjabat direktur. Siapa Beneficial Owner-nya?', o: ['PT Mega', 'Andi (pemilik 20% lainnya)', 'Rudi', 'Notaris perusahaan'], ans: 2 },
-    { q: 'Calon nasabah adalah anak kandung seorang bupati yang masih menjabat. Bagaimana perlakuannya?', o: ['Sama seperti nasabah biasa', 'Termasuk pihak terkait PEP: wajib EDD dan persetujuan pejabat senior', 'Langsung ditolak', 'Cukup minta foto KTP orang tuanya'], ans: 1 },
-    { q: 'Siapa yang wajib menyetujui hubungan usaha dengan nasabah berisiko tinggi atau PEP setelah EDD?', o: ['Teller yang melayani', 'Satpam kantor', 'Nasabah itu sendiri', 'Pejabat senior yang ditunjuk bank'], ans: 3 },
-    { q: 'Dalam jaringan judi online, pihak yang mengelola banyak rekening milik orang lain untuk mengumpulkan dan menyalurkan uang judi adalah?', o: ['Pemain', 'Bandar menengah (medium bookie)', 'Penyedia server game', 'Pembuat iklan'], ans: 1 },
-    { q: 'Seorang nasabah ingin transfer Rp50 juta ke "pacar" yang dikenal di Instagram, belum pernah video call, dan katanya butuh uang darurat. Sikap petugas yang tepat?', o: ['Proses saja, itu urusan pribadi', 'Edukasi ciri penipuan romance scam, sarankan verifikasi, dan catat untuk dipantau', 'Ikut menasihati dengan marah-marah', 'Transfer separuhnya saja'], ans: 1 },
-    { q: 'Bagian keuangan menerima email dari "direktur" yang minta transfer mendesak ke rekening baru vendor. Apa langkah yang benar?', o: ['Segera transfer karena perintah direktur', 'Balas email minta nomor rekening lain', 'Verifikasi langsung ke direktur lewat telepon atau kanal resmi sebelum transfer', 'Teruskan email ke vendor'], ans: 2 },
-    { q: 'Data nasabah ternyata cocok dengan daftar DTTOT (terduga teroris). Apa kewajiban bank?', o: ['Blokir dana secara serta merta dan laporkan', 'Tunggu nasabah datang ke kantor', 'Kirim SMS pemberitahuan ke nasabah', 'Hapus datanya dari sistem'], ans: 0 },
-    { q: 'Berapa denda maksimal untuk perseorangan atau pegawai bank yang melanggar penerapan APU, PPT, dan PPPSPM?', o: ['Rp50 juta', 'Rp500 juta', 'Rp5 miliar', 'Rp100 miliar'], ans: 2 },
-    { q: 'Debitur melunasi kredit Rp200 juta jauh lebih cepat dari jadwal dengan uang tunai yang sumbernya tidak jelas. Sikap yang tepat?', o: ['Senang saja, kredit lunas', 'Klarifikasi sumber dana dan nilai apakah termasuk transaksi mencurigakan', 'Tolak pelunasan', 'Minta tambahan bunga'], ans: 1 },
-    { q: 'Mana yang termasuk pengecualian pelaporan Transaksi Keuangan Mencurigakan?', o: ['Setoran tunai besar dari nasabah baru', 'Pembayaran gaji karyawan secara rutin oleh perusahaan', 'Transfer ke negara berisiko tinggi', 'Rekening pasif yang tiba-tiba aktif'], ans: 1 }
-  ]
-};
-const LEVEL_NAME = { easy: 'Mudah', medium: 'Sedang', hard: 'Sulit' };
-const SECONDS = 45;
+  <!-- TOP NAVIGATION BAR -->
+  <header class="bg-brand-navy text-white border-b border-white/10 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <!-- Brand Identity -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-1.5 h-8 bg-brand-amberLight rounded-full"></div>
+        <div>
+          <div class="flex items-center gap-2.5">
+            <span class="font-extrabold tracking-tight text-lg sm:text-xl text-white">
+              DUEL <span class="text-brand-amberLight">APU PPT</span>
+            </span>
+            <span class="hidden sm:inline-block text-[11px] font-mono font-semibold uppercase tracking-widest text-slate-300 bg-white/10 px-2 py-0.5 rounded">
+              universalbpr
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-300 hidden md:block">
+            Sistem Turnamen &amp; Evaluasi Kepatuhan Program APU, PPT &amp; PPPSPM
+          </p>
+        </div>
+      </div>
 
-/* =====================================================================
-   2. FIREBASE (sama dengan project KAIA, room terpisah)
-   ===================================================================== */
-const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyBEFeei5q72mPZy0wxdQkJ8OJQ44U_2-D8',
-  authDomain: 'kaia-risk-kart.firebaseapp.com',
-  databaseURL: 'https://kaia-risk-kart-default-rtdb.asia-southeast1.firebasedatabase.app',
-  projectId: 'kaia-risk-kart',
-  appId: '1:474126664164:web:62c5d39b619efd342587f1'
-};
-const ROOM_PATH = 'rooms/APUPPT';
-const IS_TRAINER = location.hash.toLowerCase().includes('trainer');
+      <!-- Mode Switcher & Connection Pill -->
+      <div class="flex items-center gap-2.5 sm:gap-3">
+        <span id="mode-label" class="px-3 py-1.5 rounded-xl bg-brand-navyDark border border-white/15 text-xs font-bold"></span>
 
-let room, S = { players: {}, state: null, ans: {} };
-const clean = v => String(v ?? '').replace(/[<>"'`&\\]/g, '').trim().slice(0, 20);
-const $app = document.getElementById('app');
-const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-const name = id => (S.players[id] && S.players[id].name) || '?';
-const sec = ms => (ms / 1000).toFixed(1) + ' dtk';
+        <!-- Status Badge -->
+        <div class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 border border-white/10 text-xs font-mono">
+          <span id="conn-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <span id="conn-label" class="text-slate-200">Menghubungkan...</span>
+        </div>
+      </div>
+    </div>
+  </header>
 
-let pid = localStorage.getItem('apu_pid');
-if (!pid) { pid = 'p' + Math.random().toString(36).slice(2, 9); localStorage.setItem('apu_pid', pid); }
-document.getElementById('who').textContent = IS_TRAINER ? 'Mode Trainer' : (localStorage.getItem('apu_name') || 'Pemain');
+  <!-- MAIN CONTENT WORKSPACE -->
+  <main id="app-root" class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+    <!-- Dynamic View Rendered Here -->
+  </main>
 
-firebase.initializeApp(FIREBASE_CONFIG);
-firebase.auth().signInAnonymously().then(() => {
-  room = firebase.database().ref(ROOM_PATH);
-  firebase.database().ref('.info/connected').on('value', s => {
-    document.getElementById('net').textContent = s.val() ? 'Terhubung' : 'Terputus...';
-  });
-  room.child('players').on('value', s => { S.players = s.val() || {}; render(); });
-  room.child('state').on('value', s => { S.state = s.val(); render(); });
-  room.child('ans').on('value', s => { S.ans = s.val() || {}; render(); });
-}).catch(e => { document.getElementById('net').textContent = 'Gagal: ' + (e.code || e.message); });
+  <!-- CUSTOM MODAL DIALOG (Replaces native alert/confirm) -->
+  <div id="modal-overlay" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+    <div id="modal-card" class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full overflow-hidden animate-in">
+      <!-- Dynamic Modal Body -->
+    </div>
+  </div>
 
-/* =====================================================================
-   3. LOGIKA TURNAMEN
-   ===================================================================== */
-function levelFor(roundIdx, count) { return count <= 2 ? 'hard' : (roundIdx === 0 ? 'easy' : 'medium'); }
+  <!-- DOCKED DEMO SIMULATION DRAWER (Bottom Bar) -->
+  <aside id="demo-dock" class="hidden fixed bottom-0 inset-x-0 z-30 bg-slate-900 text-white border-t border-slate-700 shadow-2xl">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <!-- Dock Header / Minimized Strip -->
+      <div class="h-11 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 text-xs">
+          <span class="px-2 py-0.5 rounded bg-brand-amber text-white font-mono font-bold text-[10px] uppercase tracking-wider">
+            Demo Sandbox
+          </span>
+          <span class="text-slate-300 font-medium hidden sm:inline">
+            Uji alur turnamen langsung tanpa perlu server eksternal
+          </span>
+        </div>
 
-function makeRound(roundIdx, alive) {
-  const pool = shuffle(alive);
-  const bye = pool.length % 2 ? pool.pop() : null;
-  const matches = [];
-  for (let i = 0; i < pool.length; i += 2) matches.push({ a: pool[i], b: pool[i + 1] });
-  return { phase: 'play', round: roundIdx, level: levelFor(roundIdx, alive.length), matches, bye, alive, history: (S.state && S.state.history) || [] };
-}
+        <div class="flex items-center gap-2">
+          <button onclick="sim.toggleDock()" id="btn-dock-toggle"
+            class="text-xs font-semibold text-slate-300 hover:text-white px-2.5 py-1 rounded-lg bg-white/5 hover:bg-white/10 transition-colors">
+            Sembunyikan Panel
+          </button>
+        </div>
+      </div>
 
-function res(id) { return (S.ans[S.state.round] || {})[id] || { idx: 0, score: 0, ms: 0, done: false }; }
+      <!-- Dock Controls Body -->
+      <div id="demo-dock-body" class="pb-3.5 pt-1 flex flex-wrap items-center justify-between gap-2.5 border-t border-slate-800">
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="sim.seedPlayers(7)"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-xs font-semibold text-white transition-colors">
+            Isi 7 Peserta Demo
+          </button>
+          <button onclick="sim.startQuickTournament()"
+            class="px-3 py-1.5 rounded-lg bg-brand-amber hover:bg-amber-600 text-xs font-bold text-white transition-colors">
+            Acak Bagan &amp; Mulai (7 Peserta)
+          </button>
+          <button onclick="sim.simulateCurrentRound()"
+            class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white transition-colors">
+            Simulasikan Babak Berjalan
+          </button>
+          <button onclick="app.trainerNext()"
+            class="px-3 py-1.5 rounded-lg bg-brand-navyLight hover:bg-brand-navy border border-slate-600 text-xs font-bold text-white transition-colors">
+            Lanjut Babak Berikutnya
+          </button>
+          <button onclick="sim.resetAll(true)"
+            class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-950 hover:border-rose-700 border border-slate-700 text-xs font-semibold text-slate-300 hover:text-rose-200 transition-colors">
+            Reset Sesi
+          </button>
+        </div>
 
-function matchResult(m) {
-  const A = res(m.a), B = res(m.b);
-  if (!(A.done && B.done) && !m.forced) return null;
-  if (A.score !== B.score) return A.score > B.score ? m.a : m.b;
-  return A.ms <= B.ms ? m.a : m.b;
-}
+        <div class="text-[11px] font-mono text-slate-400">
+          Mode Backend: <span id="backend-mode-text" class="text-emerald-400 font-semibold">Offline Sandbox</span>
+        </div>
+      </div>
+    </div>
+  </aside>
 
-function trainerStart() {
-  const ids = Object.keys(S.players);
-  if (ids.length < 2) return alert('Minimal 2 pemain.');
-  if (!confirm(`Mulai turnamen dengan ${ids.length} pemain? Bagan akan diacak.`)) return;
-  room.child('ans').remove();
-  room.child('state').set(makeRound(0, ids));
-}
+  <script>
+    /**
+     * =========================================================================
+     * 1. BANK SOAL APU PPT (30 Soal Lengkap: Mudah, Sedang, Sulit)
+     * =========================================================================
+     */
+    const BANK = {
+      easy: [
+        { q: 'Apa yang dimaksud pencucian uang?', o: ['Mencuci uang kertas yang kotor', 'Menyamarkan asal-usul uang hasil kejahatan supaya terlihat sah', 'Menukar uang rusak di bank', 'Menyimpan uang di deposito'], ans: 1 },
+        { q: 'Pelaku menyetor uang tunai hasil kejahatan ke bank agar tidak lagi berbentuk tunai. Tahap ini disebut?', o: ['Layering', 'Integration', 'Placement', 'Mingling'], ans: 2 },
+        { q: 'Lembaga di Indonesia yang menerima laporan transaksi mencurigakan dari bank adalah?', o: ['PPATK', 'BPS', 'Dukcapil', 'BPJS'], ans: 0 },
+        { q: 'Dokumen identitas yang diminta saat WNI membuka rekening adalah?', o: ['Kartu keluarga saja', 'Ijazah terakhir', 'KTP atau Identitas Kependudukan Digital (IKD)', 'Kartu BPJS'], ans: 2 },
+        { q: 'Setoran tunai berapa dalam satu hari yang wajib dilaporkan sebagai LTKT?', o: ['Minimal Rp50 juta', 'Minimal Rp100 juta', 'Minimal Rp250 juta', 'Minimal Rp500 juta'], ans: 3 },
+        { q: 'Aturan OJK yang menjadi dasar penerapan program APU, PPT, dan PPPSPM saat ini adalah?', o: ['POJK Nomor 8 Tahun 2023', 'UU Lalu Lintas', 'POJK tentang Kartu Kredit', 'Perda Kota'], ans: 0 },
+        { q: 'Berapa lama bank wajib menyimpan dokumen nasabah setelah hubungan usaha berakhir?', o: ['1 tahun', '2 tahun', '5 tahun', 'Tidak perlu disimpan'], ans: 2 },
+        { q: 'Tetanggamu minta "pinjam" rekeningmu untuk menampung kiriman uang temannya dengan imbalan Rp500 ribu. Sikap yang tepat?', o: ['Terima, lumayan buat tambahan', 'Tolak, rekening bisa dipakai menampung uang kejahatan', 'Terima asal uangnya tidak lebih dari Rp10 juta', 'Pinjamkan kartu ATM saja tanpa PIN'], ans: 1 },
+        { q: 'Bolehkah bank membuka rekening dengan nama samaran atau tanpa nama (anonim)?', o: ['Boleh kalau nasabahnya kenal pegawai', 'Boleh untuk nasabah prioritas', 'Boleh asal saldonya kecil', 'Tidak boleh sama sekali'], ans: 3 },
+        { q: 'Kamu menemukan toko online yang menjual HP jauh di bawah harga pasar dan minta transfer ke rekening pribadi. Langkah paling aman?', o: ['Langsung transfer sebelum kehabisan', 'Cek nomor rekening di cekrekening.id dan belanja lewat platform resmi', 'Transfer setengahnya dulu', 'Minta foto KTP penjual lalu transfer'], ans: 1 }
+      ],
+      medium: [
+        { q: 'Bu Sari pedagang sayur biasanya setor Rp2 juta per hari. Tiba-tiba ia setor tunai Rp300 juta. Apa yang sebaiknya dilakukan petugas?', o: ['Langsung proses, yang penting dana masuk', 'Tanyakan dan catat sumber dananya, lalu pantau transaksinya', 'Tolak dan usir nasabah', 'Umumkan ke nasabah lain'], ans: 1 },
+        { q: 'Seseorang menyetor Rp95 juta sampai Rp98 juta berkali-kali lewat beberapa orang supaya tidak tercatat. Modus ini disebut?', o: ['Structuring', 'Barter', 'U-Turn', 'Integration'], ans: 0 },
+        { q: 'Pelaku memakai rekening istri, anak, dan sopirnya untuk menampung uang hasil kejahatan. Modus ini disebut?', o: ['Mingling', 'Smurfing', 'Placement', 'Barter'], ans: 1 },
+        { q: 'Uang ditransfer ke beberapa rekening lalu akhirnya kembali lagi ke rekening asal. Modus ini disebut?', o: ['Smurfing', 'Structuring', 'U-Turn', 'Placement'], ans: 2 },
+        { q: 'Pemilik warung makan mencampur uang hasil judi dengan omzet warungnya agar terlihat seperti hasil jualan. Modus ini disebut?', o: ['Mingling', 'U-Turn', 'Smurfing', 'Barter'], ans: 0 },
+        { q: 'Rekening atas nama Andi, tapi yang sebenarnya memakai dan menguasai uangnya adalah Budi. Siapa Beneficial Owner-nya?', o: ['Andi', 'Budi', 'Pegawai bank', 'Tidak ada'], ans: 1 },
+        { q: 'Rina mentransfer dananya ke rekening kerabat lalu kembali ke rekening perusahaannya di bank lain. Ini termasuk tahap?', o: ['Placement', 'Layering', 'Integration', 'Bukan pencucian uang'], ans: 1 },
+        { q: 'Calon nasabah menolak memberi data sumber dana dan KTP-nya diragukan keasliannya. Apa yang wajib dilakukan bank?', o: ['Tetap buka rekening tapi limitnya kecil', 'Tolak membuka hubungan usaha', 'Buka rekening dengan nama samaran', 'Minta jaminan uang tunai'], ans: 1 },
+        { q: 'Teller berkata ke nasabah, "Transaksi Bapak akan saya laporkan ke PPATK ya." Tindakan ini?', o: ['Benar, supaya nasabah tahu', 'Dilarang, karena membocorkan pelaporan (tipping off)', 'Boleh kalau nasabahnya bertanya', 'Wajib dilakukan setiap transaksi'], ans: 1 },
+        { q: 'Rekening yang 2 tahun tidak aktif tiba-tiba menerima Rp400 juta dan langsung habis ditransfer ke rekening lain. Sikap petugas?', o: ['Abaikan, bukan urusan kita', 'Anggap wajar karena nasabah lama', 'Catat sebagai indikasi transaksi mencurigakan dan laporkan ke petugas APU PPT', 'Tutup rekening tanpa catatan'], ans: 2 }
+      ],
+      hard: [
+        { q: 'PT Global: PT Mega memiliki 60% saham dan memberi kuasa penuh ke Rudi untuk menjalankan perusahaan. Rudi memiliki 20% saham dan menjabat direktur. Siapa Beneficial Owner-nya?', o: ['PT Mega', 'Andi (pemilik 20% lainnya)', 'Rudi', 'Notaris perusahaan'], ans: 2 },
+        { q: 'Calon nasabah adalah anak kandung seorang bupati yang masih menjabat. Bagaimana perlakuannya?', o: ['Sama seperti nasabah biasa', 'Termasuk pihak terkait PEP: wajib EDD dan persetujuan pejabat senior', 'Langsung ditolak', 'Cukup minta foto KTP orang tuanya'], ans: 1 },
+        { q: 'Siapa yang wajib menyetujui hubungan usaha dengan nasabah berisiko tinggi atau PEP setelah EDD?', o: ['Teller yang melayani', 'Satpam kantor', 'Nasabah itu sendiri', 'Pejabat senior yang ditunjuk bank'], ans: 3 },
+        { q: 'Dalam jaringan judi online, pihak yang mengelola banyak rekening milik orang lain untuk mengumpulkan dan menyalurkan uang judi adalah?', o: ['Pemain', 'Bandar menengah (medium bookie)', 'Penyedia server game', 'Pembuat iklan'], ans: 1 },
+        { q: 'Seorang nasabah ingin transfer Rp50 juta ke "pacar" yang dikenal di Instagram, belum pernah video call, dan katanya butuh uang darurat. Sikap petugas yang tepat?', o: ['Proses saja, itu urusan pribadi', 'Edukasi ciri penipuan romance scam, sarankan verifikasi, dan catat untuk dipantau', 'Ikut menasihati dengan marah-marah', 'Transfer separuhnya saja'], ans: 1 },
+        { q: 'Bagian keuangan menerima email dari "direktur" yang minta transfer mendesak ke rekening baru vendor. Apa langkah yang benar?', o: ['Segera transfer karena perintah direktur', 'Balas email minta nomor rekening lain', 'Verifikasi langsung ke direktur lewat telepon atau kanal resmi sebelum transfer', 'Teruskan email ke vendor'], ans: 2 },
+        { q: 'Data nasabah ternyata cocok dengan daftar DTTOT (terduga teroris). Apa kewajiban bank?', o: ['Blokir dana secara serta merta dan laporkan', 'Tunggu nasabah datang ke kantor', 'Kirim SMS pemberitahuan ke nasabah', 'Hapus datanya dari sistem'], ans: 0 },
+        { q: 'Berapa denda maksimal untuk perseorangan atau pegawai bank yang melanggar penerapan APU, PPT, dan PPPSPM?', o: ['Rp50 juta', 'Rp500 juta', 'Rp5 miliar', 'Rp100 miliar'], ans: 2 },
+        { q: 'Debitur melunasi kredit Rp200 juta jauh lebih cepat dari jadwal dengan uang tunai yang sumbernya tidak jelas. Sikap yang tepat?', o: ['Senang saja, kredit lunas', 'Klarifikasi sumber dana dan nilai apakah termasuk transaksi mencurigakan', 'Tolak pelunasan', 'Minta tambahan bunga'], ans: 1 },
+        { q: 'Mana yang termasuk pengecualian pelaporan Transaksi Keuangan Mencurigakan?', o: ['Setoran tunai besar dari nasabah baru', 'Pembayaran gaji karyawan secara rutin oleh perusahaan', 'Transfer ke negara berisiko tinggi', 'Rekening pasif yang tiba-tiba aktif'], ans: 1 }
+      ]
+    };
 
-function trainerNext() {
-  const st = S.state;
-  const winners = st.matches.map(matchResult);
-  if (winners.includes(null)) return alert('Masih ada pertandingan yang belum selesai.');
-  const alive = winners.concat(st.bye ? [st.bye] : []);
-  const history = (st.history || []).concat([{ round: st.round, level: st.level, bye: st.bye || null,
-    matches: st.matches.map((m, i) => ({ a: m.a, b: m.b, sa: res(m.a).score, sb: res(m.b).score, ma: res(m.a).ms, mb: res(m.b).ms, w: winners[i] })) }]);
-  if (alive.length === 1) return room.child('state').set({ phase: 'done', champion: alive[0], history });
-  const next = makeRound(st.round + 1, alive); next.history = history;
-  room.child('state').set(next);
-}
+    const LEVEL_NAME = { easy: 'Mudah', medium: 'Sedang', hard: 'Sulit' };
+    const SECONDS = 45;
 
-function trainerForce(i) {
-  if (!confirm('Selesaikan paksa pertandingan ini? Pemenang dihitung dari skor saat ini.')) return;
-  room.child(`state/matches/${i}/forced`).set(true);
-}
+    /**
+     * =========================================================================
+     * 2. DATA LAYER (Firebase Realtime Database + Seamless Local Fallback)
+     * =========================================================================
+     */
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyBEFeei5q72mPZy0wxdQkJ8OJQ44U_2-D8',
+      authDomain: 'kaia-risk-kart.firebaseapp.com',
+      databaseURL: 'https://kaia-risk-kart-default-rtdb.asia-southeast1.firebasedatabase.app',
+      projectId: 'kaia-risk-kart',
+      appId: '1:474126664164:web:62c5d39b619efd342587f1'
+    };
+    const ROOM_PATH = 'rooms/APUPPT';
 
-function trainerReset() {
-  if (!confirm('Reset semua? Daftar pemain, bagan, dan skor akan dihapus.')) return;
-  room.remove();
-}
+    const store = {
+      live: false,
+      roomRef: null,
+      data: {
+        players: {},
+        state: null,
+        ans: {}
+      },
 
-/* =====================================================================
-   4. TAMPILAN
-   ===================================================================== */
-function render() {
-  if (!room) return;
-  if (IS_TRAINER) return renderTrainer();
-  if (quiz.active) return;
-  renderPlayer();
-}
+      init() {
+        try {
+          if (typeof firebase !== 'undefined' && FIREBASE_CONFIG.apiKey) {
+            firebase.initializeApp(FIREBASE_CONFIG);
+            firebase.auth().signInAnonymously().then(() => {
+              this.live = true;
+              this.roomRef = firebase.database().ref(ROOM_PATH);
+              this.updateConnectionUI(true, 'Firebase Live');
 
-function matchCard(m, i, trainer) {
-  const w = matchResult(m);
-  const line = id => {
-    const r = res(id);
-    return `<div class="pl ${w === id ? 'win' : ''}">
-      <div style="flex:1"><b>${name(id)}</b> ${w === id ? '🏆' : ''}
-        <div class="bar"><i style="width:${r.idx * 10}%"></i></div></div>
-      <div style="text-align:right;min-width:110px"><b>${r.score}</b> benar<br><span class="muted">${r.idx}/10 • ${sec(r.ms)}${r.done ? ' ✓' : ''}</span></div>
-    </div>`;
-  };
-  return `<div class="match"><div class="tag">Duel ${i + 1}</div>${line(m.a)}${line(m.b)}
-    ${trainer && !w ? `<button class="ghost" style="margin-top:6px;padding:6px 10px;font-size:13px" onclick="trainerForce(${i})">Selesaikan paksa</button>` : ''}</div>`;
-}
+              this.roomRef.child('players').on('value', s => {
+                this.data.players = s.val() || {};
+                app.render();
+              });
+              this.roomRef.child('state').on('value', s => {
+                this.data.state = s.val();
+                app.render();
+              });
+              this.roomRef.child('ans').on('value', s => {
+                this.data.ans = s.val() || {};
+                app.render();
+              });
+            }).catch(() => {
+              this.enableLocalFallback();
+            });
+          } else {
+            this.enableLocalFallback();
+          }
+        } catch (e) {
+          this.enableLocalFallback();
+        }
+      },
 
-function historyHtml(h) {
-  if (!h || !h.length) return '';
-  return `<div class="card"><h2>Riwayat Babak</h2><table><tr><th>Babak</th><th>Duel</th><th>Skor</th><th>Pemenang</th></tr>
-    ${h.map(r => r.matches.map(m => `<tr><td>${r.round + 1} (${LEVEL_NAME[r.level]})</td><td>${name(m.a)} vs ${name(m.b)}</td>
-      <td>${m.sa} : ${m.sb} <span class="muted">(${sec(m.ma)} / ${sec(m.mb)})</span></td><td><b>${name(m.w)}</b></td></tr>`).join('')
-      + (r.bye ? `<tr><td>${r.round + 1}</td><td colspan="3" class="muted">${name(r.bye)} langsung lolos (bye)</td></tr>` : '')).join('')}
-  </table></div>`;
-}
+      enableLocalFallback() {
+        this.live = false;
+        this.updateConnectionUI(false, 'Offline - tidak tersinkron');
+        app.render();
+      },
 
-function renderTrainer() {
-  const st = S.state, ids = Object.keys(S.players);
-  let h = '';
-  if (!st || st.phase === 'lobby') {
-    h = `<div class="card"><h2>Lobby • ${ids.length} pemain</h2>
-      <p class="muted">Minta peserta membuka link game ini di HP dan mengisi nama.</p>
-      <div>${ids.map(id => `<span class="chip">${name(id)}</span>`).join('') || '<span class="muted">Belum ada pemain.</span>'}</div>
-      <div class="row" style="margin-top:12px"><button class="or" onclick="trainerStart()">Acak Bagan & Mulai</button>
-      <button class="ghost" onclick="trainerReset()">Reset</button></div></div>`;
-  } else if (st.phase === 'play') {
-    const allDone = st.matches.every(m => matchResult(m));
-    const last = st.alive.length <= 2;
-    h = `<div class="card"><div class="row" style="justify-content:space-between">
-        <div><div class="tag">Babak ${st.round + 1} • Soal ${LEVEL_NAME[st.level]}</div><h2 style="margin:4px 0 0">${last ? 'FINAL' : st.alive.length <= 4 ? 'Semifinal' : 'Babak Penyisihan'}</h2></div>
-        <div class="row"><button class="or" ${allDone ? '' : 'disabled'} onclick="trainerNext()">${last ? 'Umumkan Juara' : 'Babak Berikutnya'}</button>
-        <button class="ghost" onclick="trainerReset()">Reset</button></div></div>
-        ${st.bye ? `<p class="muted">${name(st.bye)} langsung lolos ke babak berikutnya (bye).</p>` : ''}</div>
-      <div class="grid">${st.matches.map((m, i) => matchCard(m, i, true)).join('')}</div>`;
-  } else if (st.phase === 'done') {
-    h = `<div class="champ"><div class="tag">Juara Duel APU PPT</div><div class="big">🏆 ${name(st.champion)}</div></div>
-      <div class="row" style="margin:12px 0"><button class="ghost" onclick="trainerReset()">Reset untuk sesi baru</button></div>`;
-  }
-  $app.innerHTML = h + historyHtml(st && st.history);
-}
+      updateConnectionUI(ok, label) {
+        const dot = document.getElementById('conn-dot');
+        const lbl = document.getElementById('conn-label');
+        const dockMode = document.getElementById('backend-mode-text');
+        if (dot) dot.className = `w-2 h-2 rounded-full ${ok ? 'bg-emerald-400' : 'bg-rose-400'}`;
+        if (lbl) lbl.textContent = label;
+        if (dockMode) dockMode.textContent = label;
+      },
 
-function renderPlayer() {
-  const me = S.players[pid], st = S.state;
-  if (!me) {
-    $app.innerHTML = `<div class="card" style="max-width:420px;margin:30px auto"><h2>Masuk Game</h2>
-      <p class="muted">Isi nama kamu untuk ikut Duel APU PPT.</p>
-      <input id="nm" maxlength="20" placeholder="Nama kamu" value="${clean(localStorage.getItem('apu_name'))}">
-      <button class="or" style="width:100%;margin-top:10px" onclick="join()">Masuk</button></div>`;
-    return;
-  }
-  if (!st || st.phase === 'lobby') {
-    $app.innerHTML = `<div class="card" style="text-align:center"><div class="tag">Halo ${name(pid)}</div>
-      <h2>Menunggu trainer memulai...</h2><p class="muted">${Object.keys(S.players).length} pemain sudah masuk.</p></div>`;
-    return;
-  }
-  if (st.phase === 'done') {
-    $app.innerHTML = `<div class="champ"><div class="tag">Juara</div><div class="big">🏆 ${name(st.champion)}</div>
-      <p>${st.champion === pid ? 'Selamat, kamu juaranya!' : 'Terima kasih sudah bermain!'}</p></div>`;
-    return;
-  }
-  const mi = st.matches.findIndex(m => m.a === pid || m.b === pid);
-  const m = st.matches[mi];
-  if (m && !res(pid).done && !m.forced) {
-    const opp = m.a === pid ? m.b : m.a;
-    $app.innerHTML = `<div class="card" style="text-align:center"><div class="tag">Babak ${st.round + 1} • Soal ${LEVEL_NAME[st.level]}</div>
-      <h2>${name(pid)} vs ${name(opp)}</h2><p class="muted">10 soal, 45 detik per soal. Benar terbanyak menang. Kalau seri, yang lebih cepat menang.</p>
-      <button class="or" onclick="quiz.start()">Mulai Jawab</button></div>`;
-    return;
-  }
-  const status = m ? (matchResult(m) ? (matchResult(m) === pid ? 'Kamu MENANG duel ini! 🎉' : 'Kamu kalah di duel ini.') : 'Kamu sudah selesai. Menunggu lawan...')
-    : (st.bye === pid ? 'Kamu langsung lolos babak ini (bye).' : (st.alive.includes(pid) ? '' : 'Kamu sudah gugur. Ayo tonton!'));
-  $app.innerHTML = `<div class="card"><div class="tag">Babak ${st.round + 1} • Menonton</div><h2>${status || 'Menonton'}</h2></div>
-    <div class="grid">${st.matches.map((x, i) => matchCard(x, i, false)).join('')}</div>`;
-}
+      setPlayer(pid, payload) {
+        if (this.live && this.roomRef) {
+          this.roomRef.child('players/' + pid).set(payload);
+        } else {
+          this.data.players[pid] = payload;
+          app.render();
+        }
+      },
 
-function join() {
-  const n = clean(document.getElementById('nm').value);
-  if (!n) return alert('Isi nama dulu.');
-  localStorage.setItem('apu_name', n);
-  document.getElementById('who').textContent = n;
-  room.child('players/' + pid).set({ name: n, t: firebase.database.ServerValue.TIMESTAMP });
-}
+      setState(stateObj) {
+        if (this.live && this.roomRef) {
+          this.roomRef.child('state').set(stateObj);
+        } else {
+          this.data.state = stateObj;
+          app.render();
+        }
+      },
 
-/* =====================================================================
-   5. KUIS PEMAIN
-   ===================================================================== */
-const quiz = {
-  active: false, list: [], i: 0, score: 0, ms: 0, t0: 0, timer: null, round: -1,
-  start() {
-    const st = S.state, key = `apu_ord_${st.round}_${st.level}`;
-    let ord = JSON.parse(localStorage.getItem(key) || 'null');
-    if (!ord) { ord = shuffle(BANK[st.level].map((_, k) => k)); localStorage.setItem(key, JSON.stringify(ord)); }
-    const r = res(pid);
-    this.round = st.round; this.i = r.idx; this.score = r.score; this.ms = r.ms;
-    this.list = ord.map(k => {
-      const q = BANK[st.level][k];
-      const opts = shuffle(q.o.map((t, j) => ({ t, ok: j === q.ans })));
-      return { q: q.q, opts };
+      setAnswer(round, pid, ansObj) {
+        if (this.live && this.roomRef) {
+          this.roomRef.child(`ans/${round}/${pid}`).set(ansObj);
+        } else {
+          if (!this.data.ans[round]) this.data.ans[round] = {};
+          this.data.ans[round][pid] = ansObj;
+          app.render();
+        }
+      },
+
+      forceMatch(matchIdx) {
+        if (this.live && this.roomRef) {
+          this.roomRef.child(`state/matches/${matchIdx}/forced`).set(true);
+        } else if (this.data.state && this.data.state.matches[matchIdx]) {
+          this.data.state.matches[matchIdx].forced = true;
+          app.render();
+        }
+      },
+
+      clearAnswers() {
+        if (this.live && this.roomRef) {
+          this.roomRef.child('ans').remove();
+        } else {
+          this.data.ans = {};
+        }
+      },
+
+      resetRoom() {
+        if (this.live && this.roomRef) {
+          this.roomRef.remove();
+        } else {
+          this.data = { players: {}, state: null, ans: {} };
+          app.render();
+        }
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 3. TOURNAMENT LOGIC & BRACKET TREE ENGINE
+     * =========================================================================
+     */
+    const clean = v => String(v ?? '').replace(/[<>"'`&\\]/g, '').trim().slice(0, 22);
+    const shuffle = arr => {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const formatSec = ms => (ms / 1000).toFixed(1) + ' dtk';
+
+    const app = {
+      viewMode: location.hash.toLowerCase().includes('trainer') ? 'trainer' : 'player',
+      pid: localStorage.getItem('apu_pid') || (() => {
+        const id = 'p' + Math.random().toString(36).slice(2, 8);
+        localStorage.setItem('apu_pid', id);
+        return id;
+      })(),
+
+      init() {
+        // Mode ditentukan dari link saat dibuka: .../#trainer = trainer, tanpa hash = peserta
+        window.addEventListener('hashchange', () => location.reload());
+        document.getElementById('mode-label').textContent = this.viewMode === 'trainer' ? 'Mode Trainer' : 'Peserta';
+        document.title = (this.viewMode === 'trainer' ? 'Trainer' : 'Peserta') + ' - Duel APU PPT';
+        // Panel demo hanya muncul di link .../#trainer-demo (jangan dipakai saat sesi asli: tombolnya me-reset room)
+        if (location.hash.toLowerCase().includes('trainer-demo')) {
+          document.getElementById('demo-dock').classList.remove('hidden');
+          document.body.classList.add('pb-24');
+        }
+        store.init();
+        this.render();
+      },
+
+      playerName(id) {
+        if (!id) return 'Menunggu';
+        return (store.data.players[id] && store.data.players[id].name) || 'Peserta';
+      },
+
+      getProgress(roundIdx, id) {
+        const rAns = store.data.ans[roundIdx] || {};
+        return rAns[id] || { idx: 0, score: 0, ms: 0, done: false };
+      },
+
+      getMatchWinner(match, roundIdx) {
+        if (!match || !match.a || !match.b) return null;
+        if (match.w) return match.w;
+        const A = this.getProgress(roundIdx, match.a);
+        const B = this.getProgress(roundIdx, match.b);
+        if (!(A.done && B.done) && !match.forced) return null;
+        if (A.score !== B.score) return A.score > B.score ? match.a : match.b;
+        return A.ms <= B.ms ? match.a : match.b;
+      },
+
+      levelFor(roundIdx, aliveCount) {
+        if (aliveCount <= 2) return 'hard';
+        return roundIdx === 0 ? 'easy' : 'medium';
+      },
+
+      roundTitle(roundIdx, totalInitialPlayers) {
+        const totalRounds = Math.max(1, Math.ceil(Math.log2(Math.max(2, totalInitialPlayers))));
+        const remainingRounds = totalRounds - roundIdx;
+        if (remainingRounds <= 1) return 'Babak Final';
+        if (remainingRounds === 2) return 'Semifinal';
+        if (remainingRounds === 3) return 'Perempat Final';
+        return `Babak Penyisihan ${roundIdx + 1}`;
+      },
+
+      buildRound(roundIdx, aliveIds, existingHistory = []) {
+        const pool = shuffle(aliveIds);
+        const bye = pool.length % 2 === 1 ? pool.pop() : null;
+        const matches = [];
+        for (let i = 0; i < pool.length; i += 2) {
+          matches.push({ a: pool[i], b: pool[i + 1], forced: false });
+        }
+        return {
+          phase: 'play',
+          round: roundIdx,
+          level: this.levelFor(roundIdx, aliveIds.length),
+          matches,
+          bye,
+          alive: aliveIds,
+          history: existingHistory
+        };
+      },
+
+      // Trainer Actions
+      trainerStart() {
+        const ids = Object.keys(store.data.players);
+        if (ids.length < 2) {
+          this.showAlert('Peserta Belum Cukup', 'Minimal diperlukan 2 peserta di lobi untuk memulai bagan turnamen.');
+          return;
+        }
+        this.showConfirm(
+          'Mulai Turnamen',
+          `Acak bagan pertandingan untuk ${ids.length} peserta dan mulai Babak 1?`,
+          () => {
+            store.clearAnswers();
+            store.setState(this.buildRound(0, ids, []));
+          }
+        );
+      },
+
+      trainerNext() {
+        const st = store.data.state;
+        if (!st || st.phase !== 'play') return;
+        const winners = st.matches.map(m => this.getMatchWinner(m, st.round));
+        if (winners.includes(null)) {
+          this.showAlert('Pertandingan Berjalan', 'Masih ada duel pada babak ini yang belum selesai.');
+          return;
+        }
+        const alive = winners.concat(st.bye ? [st.bye] : []);
+        const historyEntry = {
+          round: st.round,
+          level: st.level,
+          bye: st.bye || null,
+          matches: st.matches.map((m, i) => ({
+            a: m.a,
+            b: m.b,
+            sa: this.getProgress(st.round, m.a).score,
+            sb: this.getProgress(st.round, m.b).score,
+            ma: this.getProgress(st.round, m.a).ms,
+            mb: this.getProgress(st.round, m.b).ms,
+            w: winners[i]
+          }))
+        };
+        const nextHistory = (st.history || []).concat([historyEntry]);
+
+        if (alive.length === 1) {
+          store.setState({
+            phase: 'done',
+            champion: alive[0],
+            history: nextHistory
+          });
+          return;
+        }
+        store.setState(this.buildRound(st.round + 1, alive, nextHistory));
+      },
+
+      trainerForce(matchIdx) {
+        this.showConfirm(
+          'Selesaikan Paksa Duel',
+          `Tentukan pemenang Duel ${matchIdx + 1} berdasarkan perolehan skor dan kecepatan saat ini?`,
+          () => store.forceMatch(matchIdx)
+        );
+      },
+
+      trainerReset() {
+        this.showConfirm(
+          'Reset Sesi Turnamen',
+          'Seluruh daftar peserta, bagan pertandingan, dan riwayat skor akan dihapus. Lanjutkan?',
+          () => {
+            quiz.active = false;
+            clearInterval(quiz.timer);
+            store.resetRoom();
+          }
+        );
+      },
+
+      // Player Join Action
+      joinGame() {
+        const inp = document.getElementById('player-name-input');
+        const val = clean(inp ? inp.value : '');
+        if (!val) {
+          this.showAlert('Nama Diperlukan', 'Silakan masukkan nama lengkap atau nama panggilan Anda terlebih dahulu.');
+          return;
+        }
+        localStorage.setItem('apu_name', val);
+        store.setPlayer(this.pid, { name: val, joinedAt: Date.now() });
+      },
+
+      // Custom Modal Helpers
+      showAlert(title, message) {
+        const overlay = document.getElementById('modal-overlay');
+        const card = document.getElementById('modal-card');
+        card.innerHTML = `
+          <div class="px-6 py-4 bg-brand-navy text-white flex items-center justify-between">
+            <h3 class="font-bold text-base">${title}</h3>
+          </div>
+          <div class="p-6 space-y-5">
+            <p class="text-sm text-slate-600 leading-relaxed">${message}</p>
+            <div class="flex justify-end">
+              <button onclick="app.closeModal()" class="px-5 py-2.5 rounded-xl bg-brand-navy text-white text-xs font-bold hover:bg-brand-navyLight">
+                Mengerti
+              </button>
+            </div>
+          </div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      },
+
+      showConfirm(title, message, onConfirm) {
+        this._pendingConfirm = onConfirm;
+        const overlay = document.getElementById('modal-overlay');
+        const card = document.getElementById('modal-card');
+        card.innerHTML = `
+          <div class="px-6 py-4 bg-brand-navy text-white">
+            <h3 class="font-bold text-base">${title}</h3>
+          </div>
+          <div class="p-6 space-y-5">
+            <p class="text-sm text-slate-600 leading-relaxed">${message}</p>
+            <div class="flex items-center justify-end gap-2.5">
+              <button onclick="app.closeModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold hover:bg-slate-200">
+                Batal
+              </button>
+              <button onclick="app.executeConfirm()" class="px-5 py-2.5 rounded-xl bg-brand-amber text-white text-xs font-bold hover:bg-amber-600">
+                Ya, Lanjutkan
+              </button>
+            </div>
+          </div>
+        `;
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+      },
+
+      executeConfirm() {
+        const fn = this._pendingConfirm;
+        this.closeModal();
+        if (typeof fn === 'function') fn();
+      },
+
+      closeModal() {
+        const overlay = document.getElementById('modal-overlay');
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+      },
+
+      /**
+       * =======================================================================
+       * 4. MAIN RENDER ROUTER
+       * =======================================================================
+       */
+      render() {
+        const root = document.getElementById('app-root');
+        if (!root) return;
+
+        if (this.viewMode === 'trainer') {
+          root.innerHTML = this.renderTrainerView();
+          requestAnimationFrame(() => this.drawBracketConnectors());
+        } else {
+          if (quiz.active) return;
+          root.innerHTML = this.renderPlayerView();
+        }
+      },
+
+      /**
+       * =======================================================================
+       * 5. TRAINER VIEW (Projector-Grade Visual Tournament Bracket Tree)
+       * =======================================================================
+       */
+      renderTrainerView() {
+        const st = store.data.state;
+        const playerIds = Object.keys(store.data.players);
+
+        // STATE A: LOBBY
+        if (!st || st.phase === 'lobby') {
+          return `
+            <div class="space-y-6 animate-in">
+              <!-- Control Header -->
+              <div class="panel-card rounded-2xl p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div class="space-y-1.5">
+                  <div class="text-xs font-mono font-bold uppercase tracking-widest text-brand-amber">
+                    Lobi Pendaftaran Peserta
+                  </div>
+                  <h1 class="text-2xl sm:text-3xl font-extrabold text-brand-navy tracking-tight">
+                    Menunggu Peserta Bergabung
+                  </h1>
+                  <p class="text-sm text-slate-500 max-w-2xl">
+                    Instruksikan peserta membuka tautan kuis di perangkat masing-masing dan memasukkan nama. Sistem akan menyusun bagan sistem gugur secara acak.
+                  </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 shrink-0">
+                  <div class="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-right">
+                    <div class="text-[11px] font-semibold text-slate-500 uppercase">Total Terdaftar</div>
+                    <div class="text-2xl font-mono font-extrabold text-brand-navy leading-none mt-0.5">
+                      ${playerIds.length} <span class="text-xs font-sans font-semibold text-slate-500">Peserta</span>
+                    </div>
+                  </div>
+                  <button onclick="app.trainerStart()" ${playerIds.length < 2 ? 'disabled' : ''}
+                    class="px-6 py-3.5 rounded-xl bg-brand-amber hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-sm shadow-sm transition-all">
+                    Acak Bagan &amp; Mulai
+                  </button>
+                  <button onclick="app.trainerReset()"
+                    class="px-4 py-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-colors">
+                    Reset
+                  </button>
+                </div>
+              </div>
+
+              <!-- Registered Roster Grid -->
+              <div class="panel-card rounded-2xl p-6">
+                <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+                  <h2 class="text-sm font-extrabold uppercase tracking-wider text-brand-navy">
+                    Daftar Peserta di Ruangan
+                  </h2>
+                  <span class="text-xs font-mono text-slate-400">Minimal 2 peserta untuk memulai</span>
+                </div>
+
+                ${playerIds.length === 0 ? `
+                  <div class="py-12 text-center space-y-2">
+                    <div class="text-sm font-bold text-slate-500">Belum ada peserta yang masuk ke lobi</div>
+                    <p class="text-xs text-slate-400">Bagikan link peserta (tanpa #trainer) ke HP peserta.</p>
+                  </div>
+                ` : `
+                  <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
+                    ${playerIds.map((id, idx) => `
+                      <div class="flex items-center gap-3 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <span class="w-7 h-7 rounded-lg bg-brand-navy text-white font-mono text-xs font-bold flex items-center justify-center shrink-0">
+                          ${String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span class="font-bold text-sm text-slate-800 truncate">${this.playerName(id)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            </div>
+          `;
+        }
+
+        // STATE B & C: ACTIVE TOURNAMENT OR CHAMPION (VISUAL BRACKET TREE)
+        const roundsData = this.buildVisualBracketColumns(st);
+        const allCurrentDone = st.phase === 'play' ? st.matches.every(m => this.getMatchWinner(m, st.round) !== null) : false;
+        const isFinalRound = st.phase === 'play' && st.alive && st.alive.length <= 2;
+
+        return `
+          <div class="space-y-6 animate-in">
+            <!-- Top Tournament Status & Control Bar -->
+            <div class="panel-card rounded-2xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-[11px] font-mono font-bold uppercase tracking-wider ${st.phase === 'done' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-900'}">
+                    ${st.phase === 'done' ? 'Turnamen Selesai' : `Babak ${st.round + 1} • Tingkat ${LEVEL_NAME[st.level]}`}
+                  </span>
+                  <span class="text-xs font-mono text-slate-400">
+                    10 Soal • 45 Detik/Soal • Tie-breaker: Waktu Tercepat
+                  </span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-extrabold text-brand-navy tracking-tight">
+                  ${st.phase === 'done'
+                    ? `Juara Turnamen: ${this.playerName(st.champion)}`
+                    : `${this.roundTitle(st.round, roundsData.initialCount)} — Bagan Sistem Gugur`}
+                </h1>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2.5">
+                ${st.phase === 'play' ? `
+                  <button onclick="app.trainerNext()" ${allCurrentDone ? '' : 'disabled'}
+                    class="px-5 py-2.5 rounded-xl bg-brand-amber hover:bg-amber-600 disabled:opacity-40 disabled:cursor-not-allowed text-white font-bold text-xs sm:text-sm shadow-xs transition-all">
+                    ${isFinalRound ? 'Umumkan Juara' : 'Lanjut Babak Berikutnya'}
+                  </button>
+                ` : ''}
+                <button onclick="app.trainerReset()"
+                  class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition-colors">
+                  Reset Sesi
+                </button>
+              </div>
+            </div>
+
+            <!-- Legend Bar -->
+            <div class="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-slate-600">
+              <div class="flex flex-wrap items-center gap-4">
+                <span class="flex items-center gap-2 font-semibold">
+                  <span class="w-3 h-3 rounded-xs bg-emerald-500 inline-block"></span>
+                  Lolos / Pemenang Duel
+                </span>
+                <span class="flex items-center gap-2 font-semibold">
+                  <span class="w-3 h-3 rounded-xs bg-slate-300 inline-block"></span>
+                  Gugur / Tereliminasi
+                </span>
+                <span class="flex items-center gap-2 font-semibold">
+                  <span class="w-3 h-3 rounded-xs bg-brand-amberLight inline-block"></span>
+                  Sedang Bertanding
+                </span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400">Geser horizontal jika bagan melebar</span>
+            </div>
+
+            <!-- VISUAL TOURNAMENT BRACKET TREE -->
+            <div class="panel-card rounded-2xl p-5 sm:p-7 overflow-x-auto bracket-scroll">
+              <div id="bracket-canvas" class="relative min-w-max flex items-stretch gap-12 sm:gap-16 py-2">
+                <!-- SVG Connector Overlay Layer -->
+                <svg id="bracket-svg" class="absolute inset-0 w-full h-full pointer-events-none z-0"></svg>
+
+                <!-- Render Each Round Column -->
+                ${roundsData.columns.map((col, colIdx) => `
+                  <div class="relative z-10 w-72 sm:w-80 flex flex-col justify-between shrink-0" data-col="${colIdx}">
+                    <!-- Column Header -->
+                    <div class="mb-4 pb-2.5 border-b-2 ${col.isCurrent ? 'border-brand-amber' : 'border-slate-200'} flex items-center justify-between">
+                      <div>
+                        <div class="text-[10px] font-mono font-bold uppercase tracking-widest ${col.isCurrent ? 'text-brand-amber' : 'text-slate-400'}">
+                          ${col.tag}
+                        </div>
+                        <div class="text-sm font-extrabold text-brand-navy">${col.title}</div>
+                      </div>
+                      ${col.level ? `
+                        <span class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">
+                          ${LEVEL_NAME[col.level]}
+                        </span>
+                      ` : ''}
+                    </div>
+
+                    <!-- Column Matches Stack -->
+                    <div class="flex-1 flex flex-col justify-around gap-5">
+                      ${col.matches.map((m, mIdx) => this.renderBracketMatchNode(m, colIdx, mIdx, col)).join('')}
+                      ${col.bye ? `
+                        <div id="node-c${colIdx}-bye" class="rounded-xl border-2 border-emerald-500/70 bg-emerald-50/80 p-3.5 shadow-xs space-y-1.5">
+                          <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700">
+                              BYE · LOLOS OTOMATIS
+                            </span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-mono text-[9px] font-bold tracking-wider">
+                              LOLOS
+                            </span>
+                          </div>
+                          <div class="flex items-center gap-2 pt-0.5">
+                            <span class="w-1.5 h-4 rounded-full bg-emerald-500 shrink-0"></span>
+                            <span class="text-sm font-extrabold text-brand-navy truncate">${this.playerName(col.bye)}</span>
+                          </div>
+                          <div class="text-[11px] text-emerald-800/80 font-medium">
+                            Langsung melaju ke ${this.roundTitle(col.roundIdx + 1, roundsData.initialCount)}
+                          </div>
+                        </div>
+                      ` : ''}
+                    </div>
+                  </div>
+                `).join('')}
+
+                <!-- Champion Podium Column -->
+                <div class="relative z-10 w-64 sm:w-72 flex flex-col justify-between shrink-0">
+                  <div class="mb-4 pb-2.5 border-b-2 ${st.phase === 'done' ? 'border-emerald-500' : 'border-slate-200'}">
+                    <div class="text-[10px] font-mono font-bold uppercase tracking-widest text-slate-400">Hasil Akhir</div>
+                    <div class="text-sm font-extrabold text-brand-navy">Juara Turnamen</div>
+                  </div>
+
+                  <div class="flex-1 flex flex-col justify-center">
+                    <div id="node-champion"
+                      class="rounded-2xl p-5 border-2 transition-all ${st.phase === 'done'
+                        ? 'bg-brand-navy text-white border-brand-amberLight shadow-lg'
+                        : 'bg-slate-50 text-slate-400 border-dashed border-slate-300'}">
+                      <div class="text-[10px] font-mono font-bold uppercase tracking-widest ${st.phase === 'done' ? 'text-brand-amberLight' : 'text-slate-400'}">
+                        ${st.phase === 'done' ? 'Pemenang Utama' : 'Menunggu Final'}
+                      </div>
+                      <div class="text-xl font-extrabold mt-1 truncate">
+                        ${st.phase === 'done' ? this.playerName(st.champion) : 'Belum Ditentukan'}
+                      </div>
+                      <div class="text-xs mt-2 ${st.phase === 'done' ? 'text-slate-300' : 'text-slate-400'}">
+                        ${st.phase === 'done' ? 'Juara Duel Kepatuhan APU PPT' : 'Menyelesaikan seluruh babak'}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      /**
+       * Constructs all columns for the tournament tree (Past Rounds + Active Round + Projected Future Rounds)
+       */
+      buildVisualBracketColumns(st) {
+        const columns = [];
+        const history = st.history || [];
+
+        // Determine initial participant count
+        let initialCount = 2;
+        if (history.length > 0) {
+          initialCount = history[0].matches.length * 2 + (history[0].bye ? 1 : 0);
+        } else if (st.alive) {
+          initialCount = st.alive.length;
+        }
+
+        // 1. Add Completed Rounds from History
+        history.forEach((h) => {
+          columns.push({
+            roundIdx: h.round,
+            tag: `Babak ${h.round + 1} • Selesai`,
+            title: this.roundTitle(h.round, initialCount),
+            level: h.level,
+            isPast: true,
+            isCurrent: false,
+            bye: h.bye,
+            matches: h.matches.map(m => ({
+              a: m.a,
+              b: m.b,
+              sa: m.sa,
+              sb: m.sb,
+              ma: m.ma,
+              mb: m.mb,
+              w: m.w,
+              doneA: true,
+              doneB: true,
+              idxA: 10,
+              idxB: 10
+            }))
+          });
+        });
+
+        // 2. Add Current Active Round (if phase === 'play')
+        let currentAdvancingCount = 0;
+        let currentRoundIdx = history.length;
+
+        if (st.phase === 'play') {
+          currentRoundIdx = st.round;
+          const liveMatches = st.matches.map(m => {
+            const pA = this.getProgress(st.round, m.a);
+            const pB = this.getProgress(st.round, m.b);
+            const w = this.getMatchWinner(m, st.round);
+            return {
+              a: m.a,
+              b: m.b,
+              sa: pA.score,
+              sb: pB.score,
+              ma: pA.ms,
+              mb: pB.ms,
+              idxA: pA.idx,
+              idxB: pB.idx,
+              doneA: pA.done || Boolean(m.forced),
+              doneB: pB.done || Boolean(m.forced),
+              w,
+              forced: m.forced
+            };
+          });
+
+          columns.push({
+            roundIdx: st.round,
+            tag: `Babak ${st.round + 1} • Berlangsung`,
+            title: this.roundTitle(st.round, initialCount),
+            level: st.level,
+            isPast: false,
+            isCurrent: true,
+            bye: st.bye,
+            matches: liveMatches
+          });
+
+          currentAdvancingCount = liveMatches.length + (st.bye ? 1 : 0);
+        }
+
+        // 3. Add Future Placeholder Columns (Semifinal / Final) until Champion
+        let projRound = currentRoundIdx + 1;
+        let prevByePlayer = st.phase === 'play' ? st.bye : null;
+
+        while (currentAdvancingCount > 1) {
+          const matchCount = Math.floor(currentAdvancingCount / 2);
+          const hasBye = currentAdvancingCount % 2 === 1;
+          const placeholders = Array.from({ length: matchCount }, (_, idx) => {
+            const isLastSemifinalWithBye = idx === matchCount - 1 && prevByePlayer;
+            return {
+              a: null,
+              b: null,
+              placeholder: true,
+              preseededB: isLastSemifinalWithBye ? prevByePlayer : null
+            };
+          });
+
+          columns.push({
+            roundIdx: projRound,
+            tag: `Babak ${projRound + 1} • Berikutnya`,
+            title: this.roundTitle(projRound, initialCount),
+            level: this.levelFor(projRound, currentAdvancingCount),
+            isPast: false,
+            isCurrent: false,
+            isFuture: true,
+            bye: null,
+            matches: placeholders
+          });
+
+          prevByePlayer = null;
+          currentAdvancingCount = matchCount + (hasBye ? 1 : 0);
+          projRound++;
+        }
+
+        return { columns, initialCount };
+      },
+
+      renderBracketMatchNode(m, colIdx, mIdx, col) {
+        const nodeId = `node-c${colIdx}-m${mIdx}`;
+
+        // Placeholder Future Match Card
+        if (m.placeholder) {
+          return `
+            <div id="${nodeId}" class="rounded-xl border border-dashed border-slate-300 bg-slate-50/80 p-3 space-y-2">
+              <div class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-400">
+                Duel ${mIdx + 1} • Menunggu Pemenang
+              </div>
+              <div class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-400">
+                Pemenang Bagan Atas
+              </div>
+              ${m.preseededB ? `
+                <div class="px-3 py-2 rounded-lg bg-emerald-50/80 border border-emerald-300 flex items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold text-brand-navy truncate">${this.playerName(m.preseededB)}</span>
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono text-[9px] font-bold">BYE</span>
+                </div>
+              ` : `
+                <div class="px-3 py-2 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-400">
+                  Pemenang Bagan Bawah
+                </div>
+              `}
+            </div>
+          `;
+        }
+
+        const winner = m.w;
+        const isLive = col.isCurrent && !winner;
+
+        const renderSlot = (pid, score, ms, idx, done) => {
+          const isWin = winner === pid;
+          const isLose = winner && winner !== pid;
+          const pct = Math.min(100, Math.round((idx / 10) * 100));
+
+          let rowStyle = 'bg-slate-50 border-slate-200 text-slate-800';
+          let badgeHtml = `<span class="text-[10px] font-mono text-slate-400">${idx}/10</span>`;
+          let nameStyle = 'font-bold text-slate-900';
+
+          if (isWin) {
+            rowStyle = 'bg-emerald-50/90 border-emerald-500 text-emerald-950';
+            badgeHtml = `<span class="px-1.5 py-0.5 rounded bg-emerald-600 text-white font-mono text-[9px] font-bold tracking-wider">LOLOS</span>`;
+            nameStyle = 'font-extrabold text-brand-navy';
+          } else if (isLose) {
+            rowStyle = 'bg-slate-100/70 border-slate-200 text-slate-400 opacity-65';
+            badgeHtml = `<span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-500 font-mono text-[9px] font-bold tracking-wider">GUGUR</span>`;
+            nameStyle = 'font-medium line-through text-slate-400';
+          } else if (done) {
+            badgeHtml = `<span class="px-1.5 py-0.5 rounded bg-brand-navy text-white font-mono text-[9px] font-bold">SELESAI</span>`;
+          }
+
+          return `
+            <div class="p-2.5 rounded-lg border ${rowStyle} transition-all">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="w-1.5 h-4 rounded-full shrink-0 ${isWin ? 'bg-emerald-500' : isLose ? 'bg-slate-300' : 'bg-brand-amber'}"></span>
+                  <span class="text-xs sm:text-sm truncate ${nameStyle}">${this.playerName(pid)}</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                  ${badgeHtml}
+                  <span class="font-mono font-extrabold text-sm ${isLose ? 'text-slate-400' : 'text-brand-navy'}">${score}</span>
+                </div>
+              </div>
+
+              <!-- Progress & Time Sub-row -->
+              <div class="mt-1.5 flex items-center gap-2">
+                <div class="flex-1 h-1.5 bg-slate-200/80 rounded-full overflow-hidden">
+                  <div class="h-full rounded-full transition-all duration-300 ${isWin ? 'bg-emerald-500' : isLose ? 'bg-slate-400' : 'bg-brand-amber'}" style="width: ${pct}%"></div>
+                </div>
+                <span class="text-[10px] font-mono text-slate-500 tabular-nums">${formatSec(ms)}</span>
+              </div>
+            </div>
+          `;
+        };
+
+        return `
+          <div id="${nodeId}" class="match-card rounded-xl p-3 space-y-2 ${isLive ? 'active-duel' : 'completed-duel'}">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono font-bold uppercase tracking-wider ${isLive ? 'text-brand-amber' : 'text-slate-400'}">
+                Duel ${mIdx + 1} ${winner ? '• Selesai' : '• Berlangsung'}
+              </span>
+              ${isLive ? `
+                <button onclick="app.trainerForce(${mIdx})"
+                  class="text-[10px] font-bold text-slate-500 hover:text-rose-700 underline underline-offset-2 transition-colors">
+                  Selesaikan Paksa
+                </button>
+              ` : ''}
+            </div>
+
+            ${renderSlot(m.a, m.sa, m.ma, m.idxA, m.doneA)}
+            ${renderSlot(m.b, m.sb, m.mb, m.idxB, m.doneB)}
+          </div>
+        `;
+      },
+
+      /**
+       * Draws clean orthogonal SVG connector lines between bracket columns
+       */
+      drawBracketConnectors() {
+        const canvas = document.getElementById('bracket-canvas');
+        const svg = document.getElementById('bracket-svg');
+        if (!canvas || !svg) return;
+
+        const cRect = canvas.getBoundingClientRect();
+        svg.setAttribute('width', canvas.scrollWidth);
+        svg.setAttribute('height', canvas.scrollHeight);
+
+        const cols = Array.from(canvas.querySelectorAll('[data-col]'));
+        let paths = '';
+
+        const getAnchorRight = el => {
+          const r = el.getBoundingClientRect();
+          return {
+            x: r.right - cRect.left + canvas.scrollLeft,
+            y: r.top - cRect.top + r.height / 2
+          };
+        };
+        const getAnchorLeft = el => {
+          const r = el.getBoundingClientRect();
+          return {
+            x: r.left - cRect.left + canvas.scrollLeft,
+            y: r.top - cRect.top + r.height / 2
+          };
+        };
+
+        for (let c = 0; c < cols.length; c++) {
+          const matchNodes = Array.from(cols[c].querySelectorAll('[id^="node-c' + c + '-m"]'));
+          const byeNode = cols[c].querySelector('#node-c' + c + '-bye');
+          const sources = [...matchNodes, ...(byeNode ? [byeNode] : [])];
+
+          if (c < cols.length - 1) {
+            const targetMatches = Array.from(cols[c + 1].querySelectorAll('[id^="node-c' + (c + 1) + '-m"]'));
+            const targetBye = cols[c + 1].querySelector('#node-c' + (c + 1) + '-bye');
+            const targets = [...targetMatches, ...(targetBye ? [targetBye] : [])];
+
+            sources.forEach((srcEl, idx) => {
+              const targetIdx = Math.floor(idx / 2);
+              const dstEl = targets[targetIdx];
+              if (!dstEl) return;
+
+              const p1 = getAnchorRight(srcEl);
+              const p2 = getAnchorLeft(dstEl);
+              const midX = p1.x + (p2.x - p1.x) * 0.5;
+              const isDecided = srcEl.innerHTML.includes('LOLOS');
+
+              paths += `<path d="M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}"
+                fill="none"
+                stroke="${isDecided ? '#10B981' : '#CBD5E1'}"
+                stroke-width="${isDecided ? '2.5' : '1.75'}"
+                stroke-linecap="round"
+                stroke-linejoin="round" />`;
+            });
+          } else {
+            // Connect Final Match to Champion Card
+            const champEl = document.getElementById('node-champion');
+            if (champEl && sources[0]) {
+              const p1 = getAnchorRight(sources[0]);
+              const p2 = getAnchorLeft(champEl);
+              const midX = p1.x + (p2.x - p1.x) * 0.5;
+              const isDecided = sources[0].innerHTML.includes('LOLOS');
+
+              paths += `<path d="M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}"
+                fill="none"
+                stroke="${isDecided ? '#10B981' : '#CBD5E1'}"
+                stroke-width="${isDecided ? '2.5' : '1.75'}" />`;
+            }
+          }
+        }
+
+        svg.innerHTML = paths;
+      },
+
+      /**
+       * =======================================================================
+       * 6. PLAYER VIEW (Mobile-First Clean Quiz & Duel Experience)
+       * =======================================================================
+       */
+      renderPlayerView() {
+        const me = store.data.players[this.pid];
+        const st = store.data.state;
+
+        // STEP 1: Registration Screen
+        if (!me) {
+          const savedName = clean(localStorage.getItem('apu_name') || '');
+          return `
+            <div class="max-w-md mx-auto mt-4 sm:mt-10 animate-in">
+              <div class="panel-card rounded-2xl overflow-hidden">
+                <div class="bg-brand-navy px-6 py-5 text-white">
+                  <div class="text-[11px] font-mono uppercase tracking-widest text-brand-amberLight font-bold">
+                    Registrasi Peserta
+                  </div>
+                  <h1 class="text-xl font-extrabold mt-0.5">Masuk ke Arena Duel</h1>
+                </div>
+
+                <div class="p-6 space-y-5">
+                  <p class="text-sm text-slate-600 leading-relaxed">
+                    Masukkan nama Anda untuk bergabung dalam turnamen kuis kepatuhan APU, PPT, dan PPPSPM.
+                  </p>
+
+                  <div class="space-y-1.5">
+                    <label for="player-name-input" class="block text-xs font-bold uppercase tracking-wider text-slate-500">
+                      Nama Peserta
+                    </label>
+                    <input id="player-name-input" type="text" maxlength="22" value="${savedName}"
+                      placeholder="Contoh: Budi Santoso"
+                      onkeydown="if(event.key==='Enter') app.joinGame()"
+                      class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-brand-navy outline-none font-bold text-slate-900 text-base transition-colors" />
+                  </div>
+
+                  <button onclick="app.joinGame()"
+                    class="w-full py-3.5 rounded-xl bg-brand-amber hover:bg-amber-600 text-white font-bold text-sm sm:text-base shadow-xs transition-colors">
+                    Gabung ke Lobi
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // STEP 2: Waiting Lobby
+        if (!st || st.phase === 'lobby') {
+          const count = Object.keys(store.data.players).length;
+          return `
+            <div class="max-w-md mx-auto mt-4 sm:mt-10 animate-in">
+              <div class="panel-card rounded-2xl p-6 sm:p-8 text-center space-y-5">
+                <div class="inline-block px-3 py-1 rounded-full bg-slate-100 border border-slate-200 text-xs font-mono font-bold text-brand-navy">
+                  Peserta: ${this.playerName(this.pid)}
+                </div>
+
+                <div class="space-y-2">
+                  <h2 class="text-xl sm:text-2xl font-extrabold text-brand-navy">
+                    Menunggu Trainer Memulai
+                  </h2>
+                  <p class="text-sm text-slate-500 leading-relaxed">
+                    Anda sudah terdaftar di dalam ruangan. Pertandingan akan segera dimulai setelah bagan diacak oleh Trainer.
+                  </p>
+                </div>
+
+                <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                  <span class="text-xs font-semibold text-slate-500">Peserta Terhubung</span>
+                  <span class="font-mono font-extrabold text-lg text-brand-navy">${count} Orang</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // STEP 3: Tournament Finished
+        if (st.phase === 'done') {
+          const isChamp = st.champion === this.pid;
+          return `
+            <div class="max-w-md mx-auto mt-4 sm:mt-10 animate-in">
+              <div class="rounded-2xl bg-brand-navy text-white p-7 sm:p-9 text-center space-y-4 shadow-xl border border-brand-amberLight/40">
+                <div class="text-xs font-mono font-bold uppercase tracking-widest text-brand-amberLight">
+                  Turnamen Selesai
+                </div>
+                <div class="text-sm text-slate-300">Juara Duel APU PPT</div>
+                <h2 class="text-3xl font-extrabold tracking-tight text-white">
+                  ${this.playerName(st.champion)}
+                </h2>
+                <p class="text-sm text-slate-300 pt-2 border-t border-white/10">
+                  ${isChamp
+                    ? 'Selamat, Anda berhasil memenangkan seluruh babak pertandingan.'
+                    : 'Terima kasih atas partisipasi Anda dalam sesi literasi APU PPT.'}
+                </p>
+              </div>
+            </div>
+          `;
+        }
+
+        // STEP 4: Active Round — Check Player's Match Status
+        const myMatchIdx = st.matches.findIndex(m => m.a === this.pid || m.b === this.pid);
+        const myMatch = st.matches[myMatchIdx];
+        const myProg = this.getProgress(st.round, this.pid);
+
+        // Ready to Play Duel
+        if (myMatch && !myProg.done && !myMatch.forced) {
+          const oppId = myMatch.a === this.pid ? myMatch.b : myMatch.a;
+          return `
+            <div class="max-w-lg mx-auto mt-2 sm:mt-8 animate-in">
+              <div class="panel-card rounded-2xl overflow-hidden">
+                <div class="bg-brand-navy px-6 py-4 text-white flex items-center justify-between">
+                  <span class="text-xs font-mono font-bold uppercase tracking-wider text-brand-amberLight">
+                    Babak ${st.round + 1} • ${LEVEL_NAME[st.level]}
+                  </span>
+                  <span class="text-xs font-mono text-slate-300">Duel ${myMatchIdx + 1}</span>
+                </div>
+
+                <div class="p-6 sm:p-8 text-center space-y-6">
+                  <div class="space-y-1">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Pertandingan Anda</div>
+                    <div class="flex items-center justify-center gap-3 sm:gap-4 pt-2">
+                      <div class="flex-1 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-mono text-slate-400 uppercase">Anda</div>
+                        <div class="font-extrabold text-brand-navy text-base sm:text-lg truncate mt-0.5">
+                          ${this.playerName(this.pid)}
+                        </div>
+                      </div>
+                      <span class="font-mono font-extrabold text-xs text-brand-amber">VS</span>
+                      <div class="flex-1 p-3 rounded-xl bg-slate-50 border border-slate-200">
+                        <div class="text-[10px] font-mono text-slate-400 uppercase">Lawan</div>
+                        <div class="font-extrabold text-brand-navy text-base sm:text-lg truncate mt-0.5">
+                          ${this.playerName(oppId)}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="bg-slate-50 rounded-xl p-4 border border-slate-200 text-xs text-slate-600 space-y-1 text-left">
+                    <div class="font-bold text-brand-navy">Aturan Pertandingan:</div>
+                    <div>• Terdiri dari 10 soal pilihan ganda dengan batas waktu 45 detik per soal.</div>
+                    <div>• Jawaban benar terbanyak lolos ke babak berikutnya. Jika seri, waktu total tercepat menang.</div>
+                  </div>
+
+                  <button onclick="quiz.start()"
+                    class="w-full py-4 rounded-xl bg-brand-amber hover:bg-amber-600 text-white font-extrabold text-base shadow-sm transition-colors">
+                    Mulai Menjawab Soal
+                  </button>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        // STEP 5: Spectator / Waiting After Finishing Match
+        let bannerTitle = 'Memantau Pertandingan';
+        let bannerDesc = 'Menunggu seluruh pertandingan pada babak ini selesai.';
+        let bannerAccent = 'border-slate-200 bg-white';
+
+        if (myMatch) {
+          const w = this.getMatchWinner(myMatch, st.round);
+          if (w === this.pid) {
+            bannerTitle = 'Anda Memenangkan Duel Ini';
+            bannerDesc = 'Menunggu pertandingan lain selesai untuk melanjutkan ke babak berikutnya.';
+            bannerAccent = 'border-emerald-400 bg-emerald-50/60';
+          } else if (w) {
+            bannerTitle = 'Anda Gugur pada Babak Ini';
+            bannerDesc = 'Terima kasih telah bertanding. Anda dapat memantau jalannya turnamen di bawah.';
+            bannerAccent = 'border-slate-300 bg-slate-50';
+          } else {
+            bannerTitle = 'Jawaban Anda Telah Tersimpan';
+            bannerDesc = `Skor Anda: ${myProg.score}/10 (${formatSec(myProg.ms)}). Menunggu lawan menyelesaikan soal.`;
+            bannerAccent = 'border-amber-300 bg-amber-50/50';
+          }
+        } else if (st.bye === this.pid) {
+          bannerTitle = 'Lolos Otomatis (Bye)';
+          bannerDesc = 'Jumlah peserta ganjil pada babak ini. Anda otomatis melaju ke babak berikutnya.';
+          bannerAccent = 'border-emerald-400 bg-emerald-50/60';
+        }
+
+        return `
+          <div class="max-w-2xl mx-auto space-y-5 animate-in">
+            <div class="rounded-2xl border-2 ${bannerAccent} p-5 sm:p-6 space-y-1.5">
+              <div class="text-[11px] font-mono font-bold uppercase tracking-wider text-brand-amber">
+                Babak ${st.round + 1} • ${LEVEL_NAME[st.level]}
+              </div>
+              <h2 class="text-xl font-extrabold text-brand-navy">${bannerTitle}</h2>
+              <p class="text-sm text-slate-600">${bannerDesc}</p>
+            </div>
+
+            <div class="space-y-3">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-slate-500 px-1">
+                Skor Langsung Babak ${st.round + 1}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${st.matches.map((m, i) => {
+                  const pA = this.getProgress(st.round, m.a);
+                  const pB = this.getProgress(st.round, m.b);
+                  const w = this.getMatchWinner(m, st.round);
+                  return this.renderBracketMatchNode({
+                    a: m.a, b: m.b,
+                    sa: pA.score, sb: pB.score,
+                    ma: pA.ms, mb: pB.ms,
+                    idxA: pA.idx, idxB: pB.idx,
+                    doneA: pA.done, doneB: pB.done,
+                    w
+                  }, 0, i, { isCurrent: false });
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 7. PLAYER QUIZ ENGINE (45s Smooth Countdown & Instant Feedback)
+     * =========================================================================
+     */
+    const quiz = {
+      active: false,
+      list: [],
+      i: 0,
+      score: 0,
+      ms: 0,
+      t0: 0,
+      timer: null,
+      round: -1,
+
+      start() {
+        const st = store.data.state;
+        if (!st) return;
+        const orderKey = `apu_ord_${st.round}_${st.level}_${app.pid}`;
+        let ord = JSON.parse(localStorage.getItem(orderKey) || 'null');
+        if (!ord) {
+          ord = shuffle(BANK[st.level].map((_, idx) => idx));
+          localStorage.setItem(orderKey, JSON.stringify(ord));
+        }
+
+        const prev = app.getProgress(st.round, app.pid);
+        this.round = st.round;
+        this.i = prev.idx;
+        this.score = prev.score;
+        this.ms = prev.ms;
+
+        this.list = ord.map(qIdx => {
+          const item = BANK[st.level][qIdx];
+          const opts = shuffle(item.o.map((text, optIdx) => ({ text, ok: optIdx === item.ans })));
+          return { q: item.q, opts };
+        });
+
+        this.active = true;
+        this.showQuestion();
+      },
+
+      pauseForTrainerView() {
+        this.active = false;
+        clearInterval(this.timer);
+      },
+
+      showQuestion() {
+        if (this.i >= this.list.length) {
+          this.finish();
+          return;
+        }
+
+        const current = this.list[this.i];
+        const letters = ['A', 'B', 'C', 'D'];
+        this.t0 = performance.now();
+
+        const root = document.getElementById('app-root');
+        root.innerHTML = `
+          <div class="max-w-2xl mx-auto animate-in">
+            <div class="panel-card rounded-2xl overflow-hidden">
+              <!-- Top Quiz Telemetry -->
+              <div class="bg-brand-navy px-5 sm:px-6 py-4 text-white flex items-center justify-between">
+                <div class="space-y-0.5">
+                  <div class="text-[11px] font-mono uppercase tracking-wider text-slate-300">
+                    Pertanyaan <span class="text-white font-bold">${this.i + 1}</span> dari 10
+                  </div>
+                  <div class="text-xs font-mono text-brand-amberLight font-bold">
+                    Skor Benar: ${this.score}
+                  </div>
+                </div>
+
+                <div class="text-right">
+                  <div id="quiz-timer-num" class="font-mono font-extrabold text-2xl sm:text-3xl text-white leading-none">
+                    ${SECONDS}
+                  </div>
+                  <div class="text-[10px] font-mono text-slate-400 uppercase mt-0.5">Detik</div>
+                </div>
+              </div>
+
+              <!-- Smooth Countdown Bar -->
+              <div class="w-full h-1.5 bg-slate-200">
+                <div id="quiz-timer-bar" class="h-full bg-brand-amberLight transition-all duration-100 ease-linear" style="width: 100%"></div>
+              </div>
+
+              <!-- Question & Options -->
+              <div class="p-5 sm:p-7 space-y-6">
+                <h2 class="text-lg sm:text-xl font-bold text-brand-navy leading-relaxed">
+                  ${current.q}
+                </h2>
+
+                <div class="space-y-3">
+                  ${current.opts.map((opt, idx) => `
+                    <button onclick="quiz.submitAnswer(${idx})"
+                      class="quiz-opt w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white flex items-start gap-3.5">
+                      <span class="w-7 h-7 rounded-lg bg-slate-100 text-brand-navy font-mono font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                        ${letters[idx]}
+                      </span>
+                      <span class="text-sm sm:text-base font-semibold text-slate-800 leading-snug">
+                        ${opt.text}
+                      </span>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+
+        clearInterval(this.timer);
+        this.timer = setInterval(() => {
+          const elapsedSec = (performance.now() - this.t0) / 1000;
+          const remaining = Math.max(0, SECONDS - elapsedSec);
+          const numEl = document.getElementById('quiz-timer-num');
+          const barEl = document.getElementById('quiz-timer-bar');
+
+          if (numEl) {
+            numEl.textContent = Math.ceil(remaining);
+            numEl.className = `font-mono font-extrabold text-2xl sm:text-3xl leading-none ${remaining <= 10 ? 'text-rose-400' : 'text-white'}`;
+          }
+          if (barEl) {
+            barEl.style.width = `${(remaining / SECONDS) * 100}%`;
+            if (remaining <= 10) barEl.classList.replace('bg-brand-amberLight', 'bg-rose-500');
+          }
+
+          if (remaining <= 0) {
+            this.submitAnswer(-1);
+          }
+        }, 100);
+      },
+
+      submitAnswer(optIdx) {
+        clearInterval(this.timer);
+        const usedMs = Math.min(SECONDS * 1000, Math.round(performance.now() - this.t0));
+        const isCorrect = optIdx >= 0 && this.list[this.i].opts[optIdx].ok;
+
+        if (isCorrect) this.score += 1;
+        this.ms += usedMs;
+        this.i += 1;
+
+        store.setAnswer(this.round, app.pid, {
+          idx: this.i,
+          score: this.score,
+          ms: this.ms,
+          done: this.i >= this.list.length
+        });
+
+        const root = document.getElementById('app-root');
+        const statusTitle = isCorrect ? 'JAWABAN BENAR' : (optIdx < 0 ? 'WAKTU HABIS' : 'JAWABAN KURANG TEPAT');
+        const statusSub = isCorrect
+          ? `Poin bertambah menjadi ${this.score} • Waktu tercatat ${formatSec(this.ms)}`
+          : `Skor sementara ${this.score} • Melanjutkan ke soal berikutnya`;
+
+        root.innerHTML = `
+          <div class="max-w-lg mx-auto mt-6 animate-in">
+            <div class="rounded-2xl p-8 sm:p-10 text-center text-white shadow-lg ${isCorrect ? 'bg-emerald-600' : 'bg-rose-600'}">
+              <div class="text-xs font-mono uppercase tracking-widest opacity-85">
+                Evaluasi Soal ${this.i} / 10
+              </div>
+              <div class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-2">
+                ${statusTitle}
+              </div>
+              <p class="text-sm opacity-90 mt-2">
+                ${statusSub}
+              </p>
+            </div>
+          </div>
+        `;
+
+        setTimeout(() => {
+          if (this.active) this.showQuestion();
+        }, 1050);
+      },
+
+      finish() {
+        this.active = false;
+        app.render();
+      }
+    };
+
+    /**
+     * =========================================================================
+     * 8. DEMO SANDBOX CONTROLLER (Instant Testing Without Server Setup)
+     * =========================================================================
+     */
+    const sim = {
+      dockOpen: true,
+      sampleRoster: [
+        'Raka', 'Nadia', 'Dimas', 'Sinta',
+        'Bagas', 'Tari', 'Fajar'
+      ],
+
+      toggleDock() {
+        this.dockOpen = !this.dockOpen;
+        const body = document.getElementById('demo-dock-body');
+        const btn = document.getElementById('btn-dock-toggle');
+        if (body) body.classList.toggle('hidden', !this.dockOpen);
+        if (btn) btn.textContent = this.dockOpen ? 'Sembunyikan Panel' : 'Tampilkan Panel Demo';
+      },
+
+      seedPlayers(count = 7) {
+        store.resetRoom();
+        const now = Date.now();
+        for (let i = 0; i < count; i++) {
+          const id = `demo_p${i + 1}`;
+          store.setPlayer(id, {
+            name: this.sampleRoster[i] || `Peserta ${i + 1}`,
+            joinedAt: now + i
+          });
+        }
+        app.render();
+      },
+
+      startQuickTournament() {
+        if (Object.keys(store.data.players).length !== 7) {
+          this.seedPlayers(7);
+        }
+        const ids = Object.keys(store.data.players);
+        store.clearAnswers();
+        store.setState(app.buildRound(0, ids, []));
+      },
+
+      simulateCurrentRound() {
+        const st = store.data.state;
+        if (!st || st.phase !== 'play') {
+          this.startQuickTournament();
+          return;
+        }
+
+        st.matches.forEach(m => {
+          [m.a, m.b].forEach(id => {
+            if (id === app.pid && quiz.active) return;
+            const prev = app.getProgress(st.round, id);
+            if (!prev.done) {
+              const score = Math.floor(Math.random() * 5) + 6; // 6 to 10 correct
+              const ms = (Math.floor(Math.random() * 45) + 35) * 1000; // 35s to 80s total
+              store.setAnswer(st.round, id, {
+                idx: 10,
+                score,
+                ms,
+                done: true
+              });
+            }
+          });
+        });
+        app.render();
+      },
+
+      resetAll(silent = false) {
+        if (silent) {
+          quiz.active = false;
+          clearInterval(quiz.timer);
+          store.resetRoom();
+        } else {
+          app.trainerReset();
+        }
+      }
+    };
+
+    // Re-draw SVG bracket lines cleanly on window resize
+    window.addEventListener('resize', () => {
+      if (app.viewMode === 'trainer') {
+        app.drawBracketConnectors();
+      }
     });
-    this.active = true;
-    this.show();
-  },
-  show() {
-    if (this.i >= this.list.length) return this.finish();
-    const q = this.list[this.i];
-    this.t0 = performance.now();
-    $app.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between">
-      <div class="tag">Soal ${this.i + 1}/10 • Benar ${this.score}</div><div id="tm" class="timer">${SECONDS}</div></div>
-      <div class="bar"><i style="width:${this.i * 10}%"></i></div>
-      <div class="q">${q.q}</div>
-      ${q.opts.map((o, j) => `<button class="opt" onclick="quiz.answer(${j})"><b>${'ABCD'[j]}</b>${o.t}</button>`).join('')}</div>`;
-    clearInterval(this.timer);
-    this.timer = setInterval(() => {
-      const left = Math.max(0, SECONDS - Math.floor((performance.now() - this.t0) / 1000));
-      const el = document.getElementById('tm');
-      if (el) { el.textContent = left; el.className = 'timer' + (left <= 10 ? ' low' : ''); }
-      if (left <= 0) this.answer(-1);
-    }, 250);
-  },
-  answer(j) {
-    clearInterval(this.timer);
-    const used = Math.min(SECONDS * 1000, Math.round(performance.now() - this.t0));
-    const ok = j >= 0 && this.list[this.i].opts[j].ok;
-    if (ok) this.score++;
-    this.ms += used; this.i++;
-    room.child(`ans/${this.round}/${pid}`).set({ idx: this.i, score: this.score, ms: this.ms, done: this.i >= this.list.length });
-    $app.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${ok ? 'BENAR ✓' : (j < 0 ? 'WAKTU HABIS ✗' : 'SALAH ✗')}</div>`;
-    setTimeout(() => this.show(), 1100);
-  },
-  finish() { this.active = false; renderPlayer(); }
-};
-</script>
+
+    // Boot Application
+    window.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
 </body>
 </html>
