@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Duel APU PPT - universalbpr</title>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+  :root { --navy:#0C406C; --navy2:#082C4B; --orange:#E18026; --bg:#F6F3EE; --ok:#16A34A; --bad:#DC2626; --line:#E3DED5; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:Calibri,"Segoe UI",Arial,sans-serif; background:var(--bg); color:#1F2A37; }
+  header { background:var(--navy); color:#fff; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:10px; }
+  header b { font-size:20px; } header b span { color:var(--orange); }
+  .pill { font-size:12px; padding:3px 10px; border-radius:99px; background:rgba(255,255,255,.15); }
+  main { max-width:1100px; margin:0 auto; padding:16px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px; box-shadow:0 2px 6px rgba(12,64,108,.08); margin-bottom:14px; }
+  h2 { color:var(--navy); margin:0 0 10px; font-family:Cambria,Georgia,serif; }
+  .muted { color:#6B7C93; font-size:14px; }
+  button { font:inherit; font-weight:700; border:0; border-radius:10px; padding:11px 16px; cursor:pointer; background:var(--navy); color:#fff; }
+  button.or { background:var(--orange); } button.ghost { background:#E8EEF4; color:var(--navy); }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  input { font:inherit; font-size:16px; padding:11px; border:2px solid var(--line); border-radius:10px; width:100%; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:14px; }
+  .chip { display:inline-block; background:#E8EEF4; color:var(--navy); border-radius:99px; padding:6px 12px; margin:4px; font-weight:700; }
+  .match { border:2px solid var(--line); border-radius:12px; padding:12px; background:#fff; }
+  .pl { display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-radius:8px; margin:4px 0; background:#F8FAFC; }
+  .pl.win { background:#FDEBD8; border:2px solid var(--orange); }
+  .bar { height:6px; background:#E8EEF4; border-radius:9px; overflow:hidden; margin-top:4px; } .bar i { display:block; height:100%; background:var(--orange); }
+  .tag { font-size:11px; font-weight:800; letter-spacing:1.5px; color:var(--orange); text-transform:uppercase; }
+  .q { font-size:19px; font-weight:700; color:var(--navy); line-height:1.4; margin:10px 0 14px; }
+  .opt { display:block; width:100%; text-align:left; background:#fff; color:#1F2A37; border:2px solid var(--line); margin:8px 0; font-weight:600; line-height:1.35; }
+  .opt b { color:var(--orange); margin-right:6px; }
+  .timer { font-size:28px; font-weight:800; color:var(--navy); } .timer.low { color:var(--bad); }
+  .fb { text-align:center; font-size:30px; font-weight:800; padding:40px 10px; border-radius:14px; color:#fff; }
+  .fb.ok { background:var(--ok); } .fb.bad { background:var(--bad); }
+  .big { font-size:42px; font-weight:800; color:var(--navy); font-family:Cambria,Georgia,serif; }
+  .champ { text-align:center; padding:30px; background:var(--navy); color:#fff; border-radius:16px; }
+  .champ .big { color:var(--orange); }
+  table { width:100%; border-collapse:collapse; } td,th { padding:6px 8px; border-bottom:1px solid var(--line); text-align:left; font-size:14px; }
+</style>
+</head>
+<body>
+<header>
+  <b>DUEL <span>APU PPT</span></b>
+  <span class="row"><span id="who" class="pill"></span><span id="net" class="pill">Menghubungkan...</span></span>
+</header>
+<main id="app"></main>
+
+<script>
+/* =====================================================================
+   1. BANK SOAL (silakan diubah). ans = indeks jawaban benar (0 = A).
+   Tiap level 10 soal. Urutan soal & pilihan diacak per pemain.
+   ===================================================================== */
+const BANK = {
+  easy: [
+    { q: 'Apa yang dimaksud pencucian uang?', o: ['Mencuci uang kertas yang kotor', 'Menyamarkan asal-usul uang hasil kejahatan supaya terlihat sah', 'Menukar uang rusak di bank', 'Menyimpan uang di deposito'], ans: 1 },
+    { q: 'Pelaku menyetor uang tunai hasil kejahatan ke bank agar tidak lagi berbentuk tunai. Tahap ini disebut?', o: ['Layering', 'Integration', 'Placement', 'Mingling'], ans: 2 },
+    { q: 'Lembaga di Indonesia yang menerima laporan transaksi mencurigakan dari bank adalah?', o: ['PPATK', 'BPS', 'Dukcapil', 'BPJS'], ans: 0 },
+    { q: 'Dokumen identitas yang diminta saat WNI membuka rekening adalah?', o: ['Kartu keluarga saja', 'Ijazah terakhir', 'KTP atau Identitas Kependudukan Digital (IKD)', 'Kartu BPJS'], ans: 2 },
+    { q: 'Setoran tunai berapa dalam satu hari yang wajib dilaporkan sebagai LTKT?', o: ['Minimal Rp50 juta', 'Minimal Rp100 juta', 'Minimal Rp250 juta', 'Minimal Rp500 juta'], ans: 3 },
+    { q: 'Aturan OJK yang menjadi dasar penerapan program APU, PPT, dan PPPSPM saat ini adalah?', o: ['POJK Nomor 8 Tahun 2023', 'UU Lalu Lintas', 'POJK tentang Kartu Kredit', 'Perda Kota'], ans: 0 },
+    { q: 'Berapa lama bank wajib menyimpan dokumen nasabah setelah hubungan usaha berakhir?', o: ['1 tahun', '2 tahun', '5 tahun', 'Tidak perlu disimpan'], ans: 2 },
+    { q: 'Tetanggamu minta "pinjam" rekeningmu untuk menampung kiriman uang temannya dengan imbalan Rp500 ribu. Sikap yang tepat?', o: ['Terima, lumayan buat tambahan', 'Tolak, rekening bisa dipakai menampung uang kejahatan', 'Terima asal uangnya tidak lebih dari Rp10 juta', 'Pinjamkan kartu ATM saja tanpa PIN'], ans: 1 },
+    { q: 'Bolehkah bank membuka rekening dengan nama samaran atau tanpa nama (anonim)?', o: ['Boleh kalau nasabahnya kenal pegawai', 'Boleh untuk nasabah prioritas', 'Boleh asal saldonya kecil', 'Tidak boleh sama sekali'], ans: 3 },
+    { q: 'Kamu menemukan toko online yang menjual HP jauh di bawah harga pasar dan minta transfer ke rekening pribadi. Langkah paling aman?', o: ['Langsung transfer sebelum kehabisan', 'Cek nomor rekening di cekrekening.id dan belanja lewat platform resmi', 'Transfer setengahnya dulu', 'Minta foto KTP penjual lalu transfer'], ans: 1 }
+  ],
+  medium: [
+    { q: 'Bu Sari pedagang sayur biasanya setor Rp2 juta per hari. Tiba-tiba ia setor tunai Rp300 juta. Apa yang sebaiknya dilakukan petugas?', o: ['Langsung proses, yang penting dana masuk', 'Tanyakan dan catat sumber dananya, lalu pantau transaksinya', 'Tolak dan usir nasabah', 'Umumkan ke nasabah lain'], ans: 1 },
+    { q: 'Seseorang menyetor Rp95 juta sampai Rp98 juta berkali-kali lewat beberapa orang supaya tidak tercatat. Modus ini disebut?', o: ['Structuring', 'Barter', 'U-Turn', 'Integration'], ans: 0 },
+    { q: 'Pelaku memakai rekening istri, anak, dan sopirnya untuk menampung uang hasil kejahatan. Modus ini disebut?', o: ['Mingling', 'Smurfing', 'Placement', 'Barter'], ans: 1 },
+    { q: 'Uang ditransfer ke beberapa rekening lalu akhirnya kembali lagi ke rekening asal. Modus ini disebut?', o: ['Smurfing', 'Structuring', 'U-Turn', 'Placement'], ans: 2 },
+    { q: 'Pemilik warung makan mencampur uang hasil judi dengan omzet warungnya agar terlihat seperti hasil jualan. Modus ini disebut?', o: ['Mingling', 'U-Turn', 'Smurfing', 'Barter'], ans: 0 },
+    { q: 'Rekening atas nama Andi, tapi yang sebenarnya memakai dan menguasai uangnya adalah Budi. Siapa Beneficial Owner-nya?', o: ['Andi', 'Budi', 'Pegawai bank', 'Tidak ada'], ans: 1 },
+    { q: 'Rina mentransfer dananya ke rekening kerabat lalu kembali ke rekening perusahaannya di bank lain. Ini termasuk tahap?', o: ['Placement', 'Layering', 'Integration', 'Bukan pencucian uang'], ans: 1 },
+    { q: 'Calon nasabah menolak memberi data sumber dana dan KTP-nya diragukan keasliannya. Apa yang wajib dilakukan bank?', o: ['Tetap buka rekening tapi limitnya kecil', 'Tolak membuka hubungan usaha', 'Buka rekening dengan nama samaran', 'Minta jaminan uang tunai'], ans: 1 },
+    { q: 'Teller berkata ke nasabah, "Transaksi Bapak akan saya laporkan ke PPATK ya." Tindakan ini?', o: ['Benar, supaya nasabah tahu', 'Dilarang, karena membocorkan pelaporan (tipping off)', 'Boleh kalau nasabahnya bertanya', 'Wajib dilakukan setiap transaksi'], ans: 1 },
+    { q: 'Rekening yang 2 tahun tidak aktif tiba-tiba menerima Rp400 juta dan langsung habis ditransfer ke rekening lain. Sikap petugas?', o: ['Abaikan, bukan urusan kita', 'Anggap wajar karena nasabah lama', 'Catat sebagai indikasi transaksi mencurigakan dan laporkan ke petugas APU PPT', 'Tutup rekening tanpa catatan'], ans: 2 }
+  ],
+  hard: [
+    { q: 'PT Global: PT Mega memiliki 60% saham dan memberi kuasa penuh ke Rudi untuk menjalankan perusahaan. Rudi memiliki 20% saham dan menjabat direktur. Siapa Beneficial Owner-nya?', o: ['PT Mega', 'Andi (pemilik 20% lainnya)', 'Rudi', 'Notaris perusahaan'], ans: 2 },
+    { q: 'Calon nasabah adalah anak kandung seorang bupati yang masih menjabat. Bagaimana perlakuannya?', o: ['Sama seperti nasabah biasa', 'Termasuk pihak terkait PEP: wajib EDD dan persetujuan pejabat senior', 'Langsung ditolak', 'Cukup minta foto KTP orang tuanya'], ans: 1 },
+    { q: 'Siapa yang wajib menyetujui hubungan usaha dengan nasabah berisiko tinggi atau PEP setelah EDD?', o: ['Teller yang melayani', 'Satpam kantor', 'Nasabah itu sendiri', 'Pejabat senior yang ditunjuk bank'], ans: 3 },
+    { q: 'Dalam jaringan judi online, pihak yang mengelola banyak rekening milik orang lain untuk mengumpulkan dan menyalurkan uang judi adalah?', o: ['Pemain', 'Bandar menengah (medium bookie)', 'Penyedia server game', 'Pembuat iklan'], ans: 1 },
+    { q: 'Seorang nasabah ingin transfer Rp50 juta ke "pacar" yang dikenal di Instagram, belum pernah video call, dan katanya butuh uang darurat. Sikap petugas yang tepat?', o: ['Proses saja, itu urusan pribadi', 'Edukasi ciri penipuan romance scam, sarankan verifikasi, dan catat untuk dipantau', 'Ikut menasihati dengan marah-marah', 'Transfer separuhnya saja'], ans: 1 },
+    { q: 'Bagian keuangan menerima email dari "direktur" yang minta transfer mendesak ke rekening baru vendor. Apa langkah yang benar?', o: ['Segera transfer karena perintah direktur', 'Balas email minta nomor rekening lain', 'Verifikasi langsung ke direktur lewat telepon atau kanal resmi sebelum transfer', 'Teruskan email ke vendor'], ans: 2 },
+    { q: 'Data nasabah ternyata cocok dengan daftar DTTOT (terduga teroris). Apa kewajiban bank?', o: ['Blokir dana secara serta merta dan laporkan', 'Tunggu nasabah datang ke kantor', 'Kirim SMS pemberitahuan ke nasabah', 'Hapus datanya dari sistem'], ans: 0 },
+    { q: 'Berapa denda maksimal untuk perseorangan atau pegawai bank yang melanggar penerapan APU, PPT, dan PPPSPM?', o: ['Rp50 juta', 'Rp500 juta', 'Rp5 miliar', 'Rp100 miliar'], ans: 2 },
+    { q: 'Debitur melunasi kredit Rp200 juta jauh lebih cepat dari jadwal dengan uang tunai yang sumbernya tidak jelas. Sikap yang tepat?', o: ['Senang saja, kredit lunas', 'Klarifikasi sumber dana dan nilai apakah termasuk transaksi mencurigakan', 'Tolak pelunasan', 'Minta tambahan bunga'], ans: 1 },
+    { q: 'Mana yang termasuk pengecualian pelaporan Transaksi Keuangan Mencurigakan?', o: ['Setoran tunai besar dari nasabah baru', 'Pembayaran gaji karyawan secara rutin oleh perusahaan', 'Transfer ke negara berisiko tinggi', 'Rekening pasif yang tiba-tiba aktif'], ans: 1 }
+  ]
+};
+const LEVEL_NAME = { easy: 'Mudah', medium: 'Sedang', hard: 'Sulit' };
+const SECONDS = 45;
+
+/* =====================================================================
+   2. FIREBASE (sama dengan project KAIA, room terpisah)
+   ===================================================================== */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBEFeei5q72mPZy0wxdQkJ8OJQ44U_2-D8',
+  authDomain: 'kaia-risk-kart.firebaseapp.com',
+  databaseURL: 'https://kaia-risk-kart-default-rtdb.asia-southeast1.firebasedatabase.app',
+  projectId: 'kaia-risk-kart',
+  appId: '1:474126664164:web:62c5d39b619efd342587f1'
+};
+const ROOM_PATH = 'rooms/APUPPT';
+const IS_TRAINER = location.hash.toLowerCase().includes('trainer');
+
+let room, S = { players: {}, state: null, ans: {} };
+const clean = v => String(v ?? '').replace(/[<>"'`&\\]/g, '').trim().slice(0, 20);
+const $app = document.getElementById('app');
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const name = id => (S.players[id] && S.players[id].name) || '?';
+const sec = ms => (ms / 1000).toFixed(1) + ' dtk';
+
+let pid = localStorage.getItem('apu_pid');
+if (!pid) { pid = 'p' + Math.random().toString(36).slice(2, 9); localStorage.setItem('apu_pid', pid); }
+document.getElementById('who').textContent = IS_TRAINER ? 'Mode Trainer' : (localStorage.getItem('apu_name') || 'Pemain');
+
+firebase.initializeApp(FIREBASE_CONFIG);
+firebase.auth().signInAnonymously().then(() => {
+  room = firebase.database().ref(ROOM_PATH);
+  firebase.database().ref('.info/connected').on('value', s => {
+    document.getElementById('net').textContent = s.val() ? 'Terhubung' : 'Terputus...';
+  });
+  room.child('players').on('value', s => { S.players = s.val() || {}; render(); });
+  room.child('state').on('value', s => { S.state = s.val(); render(); });
+  room.child('ans').on('value', s => { S.ans = s.val() || {}; render(); });
+}).catch(e => { document.getElementById('net').textContent = 'Gagal: ' + (e.code || e.message); });
+
+/* =====================================================================
+   3. LOGIKA TURNAMEN
+   ===================================================================== */
+function levelFor(roundIdx, count) { return count <= 2 ? 'hard' : (roundIdx === 0 ? 'easy' : 'medium'); }
+
+function makeRound(roundIdx, alive) {
+  const pool = shuffle(alive);
+  const bye = pool.length % 2 ? pool.pop() : null;
+  const matches = [];
+  for (let i = 0; i < pool.length; i += 2) matches.push({ a: pool[i], b: pool[i + 1] });
+  return { phase: 'play', round: roundIdx, level: levelFor(roundIdx, alive.length), matches, bye, alive, history: (S.state && S.state.history) || [] };
+}
+
+function res(id) { return (S.ans[S.state.round] || {})[id] || { idx: 0, score: 0, ms: 0, done: false }; }
+
+function matchResult(m) {
+  const A = res(m.a), B = res(m.b);
+  if (!(A.done && B.done) && !m.forced) return null;
+  if (A.score !== B.score) return A.score > B.score ? m.a : m.b;
+  return A.ms <= B.ms ? m.a : m.b;
+}
+
+function trainerStart() {
+  const ids = Object.keys(S.players);
+  if (ids.length < 2) return alert('Minimal 2 pemain.');
+  if (!confirm(`Mulai turnamen dengan ${ids.length} pemain? Bagan akan diacak.`)) return;
+  room.child('ans').remove();
+  room.child('state').set(makeRound(0, ids));
+}
+
+function trainerNext() {
+  const st = S.state;
+  const winners = st.matches.map(matchResult);
+  if (winners.includes(null)) return alert('Masih ada pertandingan yang belum selesai.');
+  const alive = winners.concat(st.bye ? [st.bye] : []);
+  const history = (st.history || []).concat([{ round: st.round, level: st.level, bye: st.bye || null,
+    matches: st.matches.map((m, i) => ({ a: m.a, b: m.b, sa: res(m.a).score, sb: res(m.b).score, ma: res(m.a).ms, mb: res(m.b).ms, w: winners[i] })) }]);
+  if (alive.length === 1) return room.child('state').set({ phase: 'done', champion: alive[0], history });
+  const next = makeRound(st.round + 1, alive); next.history = history;
+  room.child('state').set(next);
+}
+
+function trainerForce(i) {
+  if (!confirm('Selesaikan paksa pertandingan ini? Pemenang dihitung dari skor saat ini.')) return;
+  room.child(`state/matches/${i}/forced`).set(true);
+}
+
+function trainerReset() {
+  if (!confirm('Reset semua? Daftar pemain, bagan, dan skor akan dihapus.')) return;
+  room.remove();
+}
+
+/* =====================================================================
+   4. TAMPILAN
+   ===================================================================== */
+function render() {
+  if (!room) return;
+  if (IS_TRAINER) return renderTrainer();
+  if (quiz.active) return;
+  renderPlayer();
+}
+
+function matchCard(m, i, trainer) {
+  const w = matchResult(m);
+  const line = id => {
+    const r = res(id);
+    return `<div class="pl ${w === id ? 'win' : ''}">
+      <div style="flex:1"><b>${name(id)}</b> ${w === id ? '🏆' : ''}
+        <div class="bar"><i style="width:${r.idx * 10}%"></i></div></div>
+      <div style="text-align:right;min-width:110px"><b>${r.score}</b> benar<br><span class="muted">${r.idx}/10 • ${sec(r.ms)}${r.done ? ' ✓' : ''}</span></div>
+    </div>`;
+  };
+  return `<div class="match"><div class="tag">Duel ${i + 1}</div>${line(m.a)}${line(m.b)}
+    ${trainer && !w ? `<button class="ghost" style="margin-top:6px;padding:6px 10px;font-size:13px" onclick="trainerForce(${i})">Selesaikan paksa</button>` : ''}</div>`;
+}
+
+function historyHtml(h) {
+  if (!h || !h.length) return '';
+  return `<div class="card"><h2>Riwayat Babak</h2><table><tr><th>Babak</th><th>Duel</th><th>Skor</th><th>Pemenang</th></tr>
+    ${h.map(r => r.matches.map(m => `<tr><td>${r.round + 1} (${LEVEL_NAME[r.level]})</td><td>${name(m.a)} vs ${name(m.b)}</td>
+      <td>${m.sa} : ${m.sb} <span class="muted">(${sec(m.ma)} / ${sec(m.mb)})</span></td><td><b>${name(m.w)}</b></td></tr>`).join('')
+      + (r.bye ? `<tr><td>${r.round + 1}</td><td colspan="3" class="muted">${name(r.bye)} langsung lolos (bye)</td></tr>` : '')).join('')}
+  </table></div>`;
+}
+
+function renderTrainer() {
+  const st = S.state, ids = Object.keys(S.players);
+  let h = '';
+  if (!st || st.phase === 'lobby') {
+    h = `<div class="card"><h2>Lobby • ${ids.length} pemain</h2>
+      <p class="muted">Minta peserta membuka link game ini di HP dan mengisi nama.</p>
+      <div>${ids.map(id => `<span class="chip">${name(id)}</span>`).join('') || '<span class="muted">Belum ada pemain.</span>'}</div>
+      <div class="row" style="margin-top:12px"><button class="or" onclick="trainerStart()">Acak Bagan & Mulai</button>
+      <button class="ghost" onclick="trainerReset()">Reset</button></div></div>`;
+  } else if (st.phase === 'play') {
+    const allDone = st.matches.every(m => matchResult(m));
+    const last = st.alive.length <= 2;
+    h = `<div class="card"><div class="row" style="justify-content:space-between">
+        <div><div class="tag">Babak ${st.round + 1} • Soal ${LEVEL_NAME[st.level]}</div><h2 style="margin:4px 0 0">${last ? 'FINAL' : st.alive.length <= 4 ? 'Semifinal' : 'Babak Penyisihan'}</h2></div>
+        <div class="row"><button class="or" ${allDone ? '' : 'disabled'} onclick="trainerNext()">${last ? 'Umumkan Juara' : 'Babak Berikutnya'}</button>
+        <button class="ghost" onclick="trainerReset()">Reset</button></div></div>
+        ${st.bye ? `<p class="muted">${name(st.bye)} langsung lolos ke babak berikutnya (bye).</p>` : ''}</div>
+      <div class="grid">${st.matches.map((m, i) => matchCard(m, i, true)).join('')}</div>`;
+  } else if (st.phase === 'done') {
+    h = `<div class="champ"><div class="tag">Juara Duel APU PPT</div><div class="big">🏆 ${name(st.champion)}</div></div>
+      <div class="row" style="margin:12px 0"><button class="ghost" onclick="trainerReset()">Reset untuk sesi baru</button></div>`;
+  }
+  $app.innerHTML = h + historyHtml(st && st.history);
+}
+
+function renderPlayer() {
+  const me = S.players[pid], st = S.state;
+  if (!me) {
+    $app.innerHTML = `<div class="card" style="max-width:420px;margin:30px auto"><h2>Masuk Game</h2>
+      <p class="muted">Isi nama kamu untuk ikut Duel APU PPT.</p>
+      <input id="nm" maxlength="20" placeholder="Nama kamu" value="${clean(localStorage.getItem('apu_name'))}">
+      <button class="or" style="width:100%;margin-top:10px" onclick="join()">Masuk</button></div>`;
+    return;
+  }
+  if (!st || st.phase === 'lobby') {
+    $app.innerHTML = `<div class="card" style="text-align:center"><div class="tag">Halo ${name(pid)}</div>
+      <h2>Menunggu trainer memulai...</h2><p class="muted">${Object.keys(S.players).length} pemain sudah masuk.</p></div>`;
+    return;
+  }
+  if (st.phase === 'done') {
+    $app.innerHTML = `<div class="champ"><div class="tag">Juara</div><div class="big">🏆 ${name(st.champion)}</div>
+      <p>${st.champion === pid ? 'Selamat, kamu juaranya!' : 'Terima kasih sudah bermain!'}</p></div>`;
+    return;
+  }
+  const mi = st.matches.findIndex(m => m.a === pid || m.b === pid);
+  const m = st.matches[mi];
+  if (m && !res(pid).done && !m.forced) {
+    const opp = m.a === pid ? m.b : m.a;
+    $app.innerHTML = `<div class="card" style="text-align:center"><div class="tag">Babak ${st.round + 1} • Soal ${LEVEL_NAME[st.level]}</div>
+      <h2>${name(pid)} vs ${name(opp)}</h2><p class="muted">10 soal, 45 detik per soal. Benar terbanyak menang. Kalau seri, yang lebih cepat menang.</p>
+      <button class="or" onclick="quiz.start()">Mulai Jawab</button></div>`;
+    return;
+  }
+  const status = m ? (matchResult(m) ? (matchResult(m) === pid ? 'Kamu MENANG duel ini! 🎉' : 'Kamu kalah di duel ini.') : 'Kamu sudah selesai. Menunggu lawan...')
+    : (st.bye === pid ? 'Kamu langsung lolos babak ini (bye).' : (st.alive.includes(pid) ? '' : 'Kamu sudah gugur. Ayo tonton!'));
+  $app.innerHTML = `<div class="card"><div class="tag">Babak ${st.round + 1} • Menonton</div><h2>${status || 'Menonton'}</h2></div>
+    <div class="grid">${st.matches.map((x, i) => matchCard(x, i, false)).join('')}</div>`;
+}
+
+function join() {
+  const n = clean(document.getElementById('nm').value);
+  if (!n) return alert('Isi nama dulu.');
+  localStorage.setItem('apu_name', n);
+  document.getElementById('who').textContent = n;
+  room.child('players/' + pid).set({ name: n, t: firebase.database.ServerValue.TIMESTAMP });
+}
+
+/* =====================================================================
+   5. KUIS PEMAIN
+   ===================================================================== */
+const quiz = {
+  active: false, list: [], i: 0, score: 0, ms: 0, t0: 0, timer: null, round: -1,
+  start() {
+    const st = S.state, key = `apu_ord_${st.round}_${st.level}`;
+    let ord = JSON.parse(localStorage.getItem(key) || 'null');
+    if (!ord) { ord = shuffle(BANK[st.level].map((_, k) => k)); localStorage.setItem(key, JSON.stringify(ord)); }
+    const r = res(pid);
+    this.round = st.round; this.i = r.idx; this.score = r.score; this.ms = r.ms;
+    this.list = ord.map(k => {
+      const q = BANK[st.level][k];
+      const opts = shuffle(q.o.map((t, j) => ({ t, ok: j === q.ans })));
+      return { q: q.q, opts };
+    });
+    this.active = true;
+    this.show();
+  },
+  show() {
+    if (this.i >= this.list.length) return this.finish();
+    const q = this.list[this.i];
+    this.t0 = performance.now();
+    $app.innerHTML = `<div class="card"><div class="row" style="justify-content:space-between">
+      <div class="tag">Soal ${this.i + 1}/10 • Benar ${this.score}</div><div id="tm" class="timer">${SECONDS}</div></div>
+      <div class="bar"><i style="width:${this.i * 10}%"></i></div>
+      <div class="q">${q.q}</div>
+      ${q.opts.map((o, j) => `<button class="opt" onclick="quiz.answer(${j})"><b>${'ABCD'[j]}</b>${o.t}</button>`).join('')}</div>`;
+    clearInterval(this.timer);
+    this.timer = setInterval(() => {
+      const left = Math.max(0, SECONDS - Math.floor((performance.now() - this.t0) / 1000));
+      const el = document.getElementById('tm');
+      if (el) { el.textContent = left; el.className = 'timer' + (left <= 10 ? ' low' : ''); }
+      if (left <= 0) this.answer(-1);
+    }, 250);
+  },
+  answer(j) {
+    clearInterval(this.timer);
+    const used = Math.min(SECONDS * 1000, Math.round(performance.now() - this.t0));
+    const ok = j >= 0 && this.list[this.i].opts[j].ok;
+    if (ok) this.score++;
+    this.ms += used; this.i++;
+    room.child(`ans/${this.round}/${pid}`).set({ idx: this.i, score: this.score, ms: this.ms, done: this.i >= this.list.length });
+    $app.innerHTML = `<div class="fb ${ok ? 'ok' : 'bad'}">${ok ? 'BENAR ✓' : (j < 0 ? 'WAKTU HABIS ✗' : 'SALAH ✗')}</div>`;
+    setTimeout(() => this.show(), 1100);
+  },
+  finish() { this.active = false; renderPlayer(); }
+};
+</script>
+</body>
+</html>
